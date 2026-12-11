@@ -2,7 +2,7 @@ name: render
 on: [push, workflow_dispatch]
 jobs:
   render:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
@@ -10,7 +10,7 @@ jobs:
         with:
           node-version: 22
       - run: npm init -y && npm i playwright@latest
-      - run: npx playwright install msedge
+      - run: npx playwright install --with-deps msedge
       - run: node render.mjs
       - if: always()
         uses: actions/upload-artifact@v4

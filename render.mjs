@@ -30,7 +30,7 @@ await page.waitForFunction(() => !document.getElementById('btn-export-mp4').disa
 console.log('scene mounted, export enabled');
 
 // Defaults in the HTML are 30fps / 8Mbps, so set every value explicitly.
-await page.selectOption('#export-codec', 'avc');
+await page.selectOption('#export-codec', 'vp9');
 await page.selectOption('#export-fps', '60');
 await page.selectOption('#export-res', '1080x1920');
 await page.selectOption('#export-bitrate', '14000000');

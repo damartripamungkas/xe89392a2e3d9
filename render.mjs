@@ -1,5 +1,16 @@
 import { chromium } from 'playwright';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFile } from 'node:fs';
+import { createServer } from 'node:http';
+
+// Serve cwd so studio.html/scene.html load over http on any OS.
+createServer((req, res) => {
+  const p = '.' + decodeURIComponent(req.url.split('?')[0]);
+  readFile(p, (err, data) => {
+    if (err) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': p.endsWith('.html') ? 'text/html' : 'application/octet-stream' });
+    res.end(data);
+  });
+}).listen(8000);
 
 const t0 = Date.now();
 const browser = await chromium.launch({

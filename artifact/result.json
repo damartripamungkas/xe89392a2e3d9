@@ -1,0 +1,15 @@
+{
+  "settings": {
+    "codec": "avc",
+    "fps": "60",
+    "res": "1080x1920",
+    "bitrate": "14000000"
+  },
+  "frames": "0 / 2880",
+  "fps": "-- fps",
+  "eta": "--",
+  "status": "Export gagal ✗",
+  "desc": "This specific encoder configuration (avc1.640028, 14000000 bps, 1080x1920, hardware acceleration: prefer-hardware) is not supported by this browser. Consider using another codec or changing your video parameters. — coba turunkan resolusi/FPS atau muat ulang scene.",
+  "file": null,
+  "elapsedSec": 52
+}

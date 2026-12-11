@@ -1,0 +1,72 @@
+import { chromium } from 'playwright';
+import { writeFileSync } from 'node:fs';
+
+const t0 = Date.now();
+const browser = await chromium.launch({
+  channel: 'msedge',
+  headless: true,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
+});
+const page = await browser.newPage({ acceptDownloads: true });
+page.on('dialog', d => d.accept());
+page.on('console', m => { if (m.type() === 'error') console.log('[console]', m.text()); });
+page.on('pageerror', e => console.log('[pageerror]', e.message));
+
+await page.goto('http://127.0.0.1:8000/studio.html', { waitUntil: 'domcontentloaded' });
+// Tamiya scene is a separate file; the studio's built-in Demo is Pelton, NOT Tamiya.
+await page.setInputFiles('#file-html-upload', 'scene.html');
+await page.waitForFunction(() => !document.getElementById('btn-export-mp4').disabled, null, { timeout: 180000 });
+console.log('scene mounted, export enabled');
+
+// Defaults in the HTML are 30fps / 8Mbps, so set every value explicitly.
+await page.selectOption('#export-codec', 'avc');
+await page.selectOption('#export-fps', '60');
+await page.selectOption('#export-res', '1080x1920');
+await page.selectOption('#export-bitrate', '14000000');
+const settings = await page.evaluate(() => ({
+  codec: document.getElementById('export-codec').value,
+  fps: document.getElementById('export-fps').value,
+  res: document.getElementById('export-res').value,
+  bitrate: document.getElementById('export-bitrate').value,
+}));
+console.log('settings', JSON.stringify(settings));
+
+const downloadPromise = page.waitForEvent('download', { timeout: 5 * 60 * 60 * 1000 }).catch(() => null);
+await page.click('#btn-export-mp4');
+
+let last = '';
+const poll = setInterval(async () => {
+  try {
+    const s = await page.evaluate(() => ({
+      frames: document.getElementById('stat-frames')?.textContent,
+      fps: document.getElementById('stat-fps')?.textContent,
+      eta: document.getElementById('stat-eta')?.textContent,
+      status: document.getElementById('export-status-title')?.textContent,
+      desc: document.getElementById('export-status-desc')?.textContent,
+    }));
+    const line = JSON.stringify(s);
+    if (line !== last) { last = line; console.log(`[${Math.round((Date.now() - t0) / 1000)}s]`, line); }
+    if (s.status && /gagal|error|failed/i.test(s.status)) {
+      console.log('EXPORT FAILED, exiting early');
+      writeFileSync('result.json', JSON.stringify({ settings, ...s, file: null, elapsedSec: Math.round((Date.now() - t0) / 1000) }, null, 2));
+      process.exit(1);
+    }
+  } catch {}
+}, 10000);
+
+const download = await downloadPromise;
+clearInterval(poll);
+const finalState = await page.evaluate(() => ({
+  frames: document.getElementById('stat-frames')?.textContent,
+  fps: document.getElementById('stat-fps')?.textContent,
+  eta: document.getElementById('stat-eta')?.textContent,
+  status: document.getElementById('export-status-title')?.textContent,
+  desc: document.getElementById('export-status-desc')?.textContent,
+})).catch(() => ({}));
+let file = null;
+if (download) { file = 'out.mp4'; await download.saveAs(file); }
+const result = { settings, ...finalState, file, elapsedSec: Math.round((Date.now() - t0) / 1000) };
+writeFileSync('result.json', JSON.stringify(result, null, 2));
+console.log('RESULT', JSON.stringify(result));
+await browser.close();
+if (!download) process.exit(1);

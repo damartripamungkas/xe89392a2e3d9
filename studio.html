@@ -798,6 +798,50 @@
       background: var(--input-bg);
     }
 
+    .vo-key-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vo-key-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .vo-key-num {
+      flex: 0 0 16px;
+      text-align: right;
+      font-size: 10px;
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vo-key-item input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .vo-key-item button {
+      flex: 0 0 auto;
+    }
+
+    .vo-key-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .vo-key-count {
+      font-size: 10px;
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
     .vo-key-row {
       display: flex;
       align-items: center;
@@ -1626,8 +1670,9 @@
 
     #cue-list-editor {
       position: relative;
-      max-height: 260px;
+      max-height: clamp(260px, 45vh, 480px);
       overflow-y: auto;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1643,6 +1688,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 0;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
@@ -1653,9 +1699,32 @@
 
     .cue-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 4px;
+      min-width: 0;
+    }
+
+    /* Time/end inputs, VO status, and TTS badge wrap inside the narrow
+       3.1 panel instead of forcing the whole cue header off-panel. */
+    .cue-meta,
+    .cue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .cue-meta {
+      flex: 1 1 auto;
+    }
+
+    .cue-actions {
+      flex: 0 1 auto;
+      justify-content: flex-end;
+      margin-left: auto;
     }
 
     .cue-type-pill {
@@ -1688,7 +1757,24 @@
       height: 24px !important;
       padding: 0 6px !important;
       font-size: 11px !important;
-      max-width: 122px;
+      max-width: 136px;
+      /* Selects share the available row instead of forcing a fixed width
+         that clips labels such as "Penasaran" in the narrow 3.1 panel. */
+      flex: 1 1 80px;
+      min-width: 0;
+      width: auto;
+    }
+
+    .cue-state-select.cue-pacing-select {
+      max-width: 116px;
+    }
+
+    .cue-action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex: 0 0 auto;
+      margin-left: 1px;
     }
 
     .cue-end-input {
@@ -1724,6 +1810,18 @@
       padding: 4px 7px;
       font-size: 10px;
       color: var(--muted-foreground);
+      min-width: 0;
+    }
+
+    .cue-tts-details > summary > span:first-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cue-tts-details > summary .badge {
+      flex: 0 0 auto;
     }
 
     .cue-tts-details > summary::-webkit-details-marker {
@@ -1808,6 +1906,7 @@
     textarea.cap-edit-box {
       width: 100%;
       min-height: 36px;
+      max-height: 180px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 5px;
@@ -1943,6 +2042,132 @@
       #app-container.bt-focus-mode #panel-right {
         display: none;
       }
+    }
+
+    /* Export minimal mode (per-frame export only): take every piece of UI out
+       of layout/paint/composite so the main thread and GPU serve only the
+       scene render + encoder. Only export info and Cancel remain, centered. */
+    #app-container.bt-export-minimal #topbar,
+    #app-container.bt-export-minimal #studio-layout {
+      display: none !important;
+    }
+
+    #bt-export-minimal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      place-items: center;
+      background: var(--background);
+      color: var(--card-foreground);
+    }
+
+    #app-container.bt-export-minimal #bt-export-minimal-overlay {
+      display: grid;
+    }
+
+    .bt-export-minimal-card {
+      width: min(520px, calc(100vw - 32px));
+      padding: 20px;
+      gap: 14px;
+    }
+
+    .bt-export-minimal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      flex: none;
+    }
+
+    .bt-export-minimal-scene {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 16px;
+    }
+
+    .bt-export-minimal-pct-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #bt-export-minimal-pct {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--card-foreground);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    #bt-export-minimal-stats {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .bt-export-minimal-track {
+      height: 8px;
+    }
+
+    #bt-export-minimal-bar {
+      width: 100%;
+      height: 100%;
+      background: var(--primary);
+      transform: scaleX(0);
+      transform-origin: left center;
+      will-change: transform;
+    }
+
+    .bt-export-minimal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .bt-export-minimal-stat {
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .bt-export-minimal-stat span {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+    }
+
+    .bt-export-minimal-stat b {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--card-foreground);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #bt-export-minimal-cancel {
+      align-self: stretch;
+      height: 38px;
+      font-size: 14px;
+    }
+
+    #bt-export-minimal-cancel:disabled {
+      opacity: 0.45;
+      cursor: default;
     }
 
     @media (max-width: 960px) {
@@ -2586,6 +2811,35 @@
   </svg>
 
   <div id="app-container">
+    <div id="bt-export-minimal-overlay" aria-live="polite">
+      <div class="card bt-export-minimal-card">
+        <div class="card-header">
+          <span class="bt-export-minimal-dot" aria-hidden="true"></span>
+          <span class="card-title">Exporting</span>
+          <span id="bt-export-minimal-badge" class="badge">—</span>
+        </div>
+        <div id="bt-export-minimal-scene" class="bt-export-minimal-scene"></div>
+        <div class="bt-export-minimal-pct-row">
+          <span id="bt-export-minimal-pct">0%</span>
+          <span id="bt-export-minimal-stats">Render · 0%</span>
+        </div>
+        <div class="progress-wrap bt-export-minimal-track">
+          <div id="bt-export-minimal-bar"></div>
+        </div>
+        <div class="bt-export-minimal-grid">
+          <div class="bt-export-minimal-stat"><span>Frames</span><b id="bt-export-minimal-frames">—</b></div>
+          <div class="bt-export-minimal-stat"><span>Speed</span><b id="bt-export-minimal-fps">—</b></div>
+          <div class="bt-export-minimal-stat"><span>ETA</span><b id="bt-export-minimal-eta">—</b></div>
+          <div class="bt-export-minimal-stat"><span>Elapsed</span><b id="bt-export-minimal-elapsed">0:00</b></div>
+          <div class="bt-export-minimal-stat"><span>Target</span><b id="bt-export-minimal-target">—</b></div>
+          <div class="bt-export-minimal-stat"><span>Est. size</span><b id="bt-export-minimal-size">—</b></div>
+          <div class="bt-export-minimal-stat"><span>Resolution</span><b id="bt-export-minimal-res">—</b></div>
+          <div class="bt-export-minimal-stat"><span>Bitrate</span><b id="bt-export-minimal-bitrate">—</b></div>
+          <div class="bt-export-minimal-stat"><span>Format</span><b id="bt-export-minimal-format">—</b></div>
+        </div>
+        <button id="bt-export-minimal-cancel" type="button" class="btn-danger">Cancel</button>
+      </div>
+    </div>
     <!-- GLOBAL TOP HEADER -->
     <header id="topbar">
       <div class="topbar-left">
@@ -3536,7 +3790,8 @@
               Cue ini dipakai oleh tab Rekam Mic dan ElevenLabs API. TTS memakai
               <b>Teks ElevenLabs</b> di 3.1 bila ada; kalau kosong, memakai teks caption.
               Emosi dari dropdown dikirim sebagai tag v4/v3. Take yang lebih panjang dari window cue
-              dipangkas silence tepinya dan dipercepat otomatis agar tidak menabrak cue berikutnya.
+              dipangkas silence tepinya dan dipercepat otomatis dengan pitch dijaga agar tidak menabrak
+              cue berikutnya.
             </div>
           </div>
 
@@ -3571,15 +3826,21 @@
           <div id="vo-pane-api" role="tabpanel" aria-labelledby="btn-vo-mode-api" hidden>
             <div class="vo-api-box">
               <div class="field-group">
-                <label class="field-label" for="vo-api-key">ElevenLabs API Key</label>
-                <input id="vo-api-key" type="password" placeholder="sk_..." autocomplete="off" spellcheck="false" />
+                <label class="field-label" for="vo-api-key">ElevenLabs API Keys</label>
+                <div id="vo-api-key-list" class="vo-key-list"></div>
+                <div class="vo-key-tools">
+                  <button id="btn-vo-add-key" type="button" class="outline btn-sm">Tambah Key</button>
+                  <span id="vo-key-count" class="vo-key-count">0 key</span>
+                </div>
                 <div class="vo-key-row">
                   <label for="vo-api-key-show">
                     <input id="vo-api-key-show" type="checkbox" /> Tampilkan key
                   </label>
-                  <button id="btn-vo-clear-key" type="button" class="outline btn-sm">Hapus Key</button>
+                  <button id="btn-vo-clear-key" type="button" class="outline btn-sm">Hapus Semua</button>
                 </div>
                 <div class="card-desc" style="font-size:10px;">
+                  Satu baris = satu key, dicoba berurutan. Kalau key pertama error
+                  (401/403/429/5xx), generate otomatis memakai key berikutnya.
                   Key disimpan di browser ini, tidak ikut project/export.
                   <a class="vo-inline-link" href="https://elevenlabs.io/app/settings/api-keys"
                     target="_blank" rel="noopener">Buka API Keys ElevenLabs</a>
@@ -3767,6 +4028,15 @@
             </div>
           </div>
 
+          <div class="field-group">
+            <label class="field-label" for="export-mode">Mode Export</label>
+            <select id="export-mode">
+              <option value="frames" selected>Per Frame — deterministik (WebCodecs)</option>
+              <option value="realtime">Real-time — rekam langsung (MediaRecorder)</option>
+            </select>
+          </div>
+          <p id="export-mode-hint" class="card-desc">Per frame meng-encode setiap frame; hasil paling deterministik tetapi lambat tanpa GPU. Real-time merekam canvas mengikuti jam dinding (±1× durasi klip) dan memprioritaskan .MP4.</p>
+
           <div class="grid-2">
             <div class="field-group">
               <label class="field-label" for="export-codec">Format &amp; Codec</label>
@@ -3805,11 +4075,31 @@
             </div>
           </div>
 
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" for="export-accel">Encoder Acceleration</label>
+              <select id="export-accel">
+                <option value="auto" selected>Auto — deteksi GPU/CPU</option>
+                <option value="hardware">Hardware (GPU)</option>
+                <option value="software">Software (CPU)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Encoder Aktif</div>
+              <div id="encoder-info" class="card-desc" role="status" aria-live="polite"
+                style="font-family:'JetBrains Mono',monospace;font-size:9.5px;min-height:28px;display:flex;align-items:center;">
+                Mendeteksi GPU/CPU…
+              </div>
+            </div>
+          </div>
+
+          <p class="card-desc">Auto memilih HW bila GPU terdeteksi dan SW di CI/headless (SwiftShader/llvmpipe). SW memakai <code>latencyMode: quality</code> dan thread internal encoder, jadi waktu encode lebih lama daripada HW; Worker terpisah tidak menambah core untuk satu stream.</p>
+
           <p class="card-desc">Preview 480p agar ringan; export 1080p ~5× piksel preview. 480p/540p hanya untuk draft & review cepat — final sebaiknya ≥720p (1080p ideal). Bitrate tetap manual.</p>
 
           <div class="grid-3">
             <div class="stat-box">
-              <div class="stat-label">Frame</div>
+              <div id="stat-frames-label" class="stat-label">Frame</div>
               <div id="stat-frames" class="stat-val">0 / 0</div>
             </div>
             <div class="stat-box">
@@ -4734,9 +5024,11 @@
       captionEnabled: true,
       currentPlatform: 'yt_shorts',
       previewRes: '480p',
+      exportMode: 'frames',
       exportCodec: 'avc',
       exportFps: 30,
       exportBitrate: 8000000,
+      exportAccel: 'auto',
       exportRes: { w: 1080, h: 1920 },
       exportLockSize: null,
       sceneQaReport: null,
@@ -4903,14 +5195,14 @@
     };
 
     const VOCAL_STATES = [
-      { value: '', label: 'Emosi: Normal' },
-      { value: 'excited', label: '[excited] Antusias' },
-      { value: 'curious', label: '[curious] Penasaran' },
-      { value: 'serious', label: '[serious] Serius' },
-      { value: 'dramatic', label: '[dramatic] Dramatis' },
-      { value: 'amazed', label: '[amazed] Takjub' },
-      { value: 'whispers', label: '[whispers] Berbisik' },
-      { value: 'urgent', label: '[urgent] Mendesak' }
+      { value: '', label: 'Normal' },
+      { value: 'excited', label: 'Antusias' },
+      { value: 'curious', label: 'Penasaran' },
+      { value: 'serious', label: 'Serius' },
+      { value: 'dramatic', label: 'Dramatis' },
+      { value: 'amazed', label: 'Takjub' },
+      { value: 'whispers', label: 'Berbisik' },
+      { value: 'urgent', label: 'Mendesak' }
     ];
     const VOCAL_STATE_VALUES = new Set(VOCAL_STATES.map(vs => vs.value).filter(Boolean));
 
@@ -7131,14 +7423,15 @@
       const activeVo = voCues[activeIdx];
       const explicitEnd = Number(activeVo.end);
       // [SFX] / [STATE: ...] tags stay in the ElevenLabs script but never reach the caption.
-      const displayText = stripSfxTags(activeVo.text);
-      const importedWords = Array.isArray(activeVo.words)
-        ? activeVo.words.filter(w => w && Number.isFinite(Number(w.t)) && String(w.text || '').trim())
-        : null;
-      const aligned = importedWordsMatchDisplay(importedWords, displayText);
-      // One timing model for preview + SRT/TXT: prefer the cue's explicit end,
-      // then the uploaded/generated VO clip length, then the next cue start.
-      const cueEnd = getAlignedCueEndSec(activeVo, voCues, activeIdx, aligned);
+      // Reuse the exact timing model as SRT/TXT. This maps fitted/trimmed VO
+      // words through the playback plan; reading raw alignment timestamps made
+      // the last word active only at the original take time (e.g. 10.0s even
+      // though the fitted audio ended at 9.8s).
+      const captionWindowEnd = getCueCaptionEndSec(activeVo, voCues, activeIdx);
+      const wordInfo = buildCueWordTimings(activeVo, activeVo.time, captionWindowEnd);
+      const displayText = wordInfo.displayText;
+      const words = wordInfo.words;
+      const cueEnd = getAlignedCueEndSec(activeVo, voCues, activeIdx, wordInfo.aligned);
       if (t > cueEnd + 0.001) return null;
       if (Number.isFinite(explicitEnd) && explicitEnd > activeVo.time) {
         // Imported subtitles carry their own end time. Hide the caption in gaps
@@ -7146,33 +7439,31 @@
         if (t > explicitEnd) return null;
         if (t < activeVo.time - 0.001) return null;
       }
-      const span = Math.max(0.2, cueEnd - activeVo.time);
-      const progress = Math.max(0, Math.min(0.9999, (t - activeVo.time) / span));
-      let words = displayText ? displayText.split(/\s+/).filter(Boolean) : [];
       let activeWordIdx = -1;
       let wordProgress = 0;
 
-      if (aligned) {
-        // Word-level timing from speech alignment. Keep caption spelling from
-        // the cue, but advance using the imported word timestamps.
+      if (words.length > 0) {
+        // Word starts already reflect fit/pacing and are clamped inside the cue.
         activeWordIdx = 0;
-        for (let i = importedWords.length - 1; i >= 0; i--) {
-          if (t >= Number(importedWords[i].t)) {
+        for (let i = words.length - 1; i >= 0; i--) {
+          if (t >= words[i].start) {
             activeWordIdx = i;
             break;
           }
         }
-        const wordStart = Number(importedWords[activeWordIdx].t) || activeVo.time;
-        const wordEnd = activeWordIdx < importedWords.length - 1
-          ? Number(importedWords[activeWordIdx + 1].t)
+        const wordStart = words[activeWordIdx].start;
+        const wordEnd = activeWordIdx < words.length - 1
+          ? words[activeWordIdx + 1].start
           : Math.max(wordStart + 0.2, cueEnd);
         wordProgress = Math.max(0, Math.min(0.9999, (t - wordStart) / Math.max(0.05, wordEnd - wordStart)));
-      } else {
-        const exactWordPos = progress * Math.max(1, words.length);
-        activeWordIdx = words.length > 0 ? Math.min(words.length - 1, Math.floor(exactWordPos)) : -1;
-        wordProgress = words.length > 0 ? (exactWordPos - activeWordIdx) : 0;
       }
-      return { cue: activeVo, displayText, words, activeWordIdx, wordProgress };
+      return {
+        cue: activeVo,
+        displayText,
+        words: words.map(w => w.text),
+        activeWordIdx,
+        wordProgress
+      };
     }
 
     // Deterministic 1–3 word grouping for the "Random 1–3 Kata" display mode.
@@ -7466,6 +7757,26 @@
       });
     }
 
+    function autoGrowCueTextarea(el, maxHeight = 180) {
+      if (!el || !el.isConnected) return;
+      // details content has no layout while closed; size it when opened.
+      if (!el.offsetParent && el.getClientRects().length === 0) return;
+      el.style.height = 'auto';
+      const nextHeight = Math.min(el.scrollHeight + 2, maxHeight);
+      el.style.height = `${Math.max(36, nextHeight)}px`;
+      el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden';
+    }
+
+    let cueTextareaResizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(cueTextareaResizeTimer);
+      cueTextareaResizeTimer = setTimeout(() => {
+        cueListEditor.querySelectorAll('textarea.cap-edit-box').forEach(el => {
+          autoGrowCueTextarea(el);
+        });
+      }, 120);
+    });
+
     function renderCueEditorList() {
       cueListEditor.innerHTML = '';
       if (studioState.editableCues.length === 0) {
@@ -7485,9 +7796,7 @@
         hdr.className = 'cue-header';
 
         const leftMeta = document.createElement('div');
-        leftMeta.style.display = 'flex';
-        leftMeta.style.alignItems = 'center';
-        leftMeta.style.gap = '4px';
+        leftMeta.className = 'cue-meta';
 
         const badge = document.createElement('span');
         badge.className = 'cue-type-pill vo';
@@ -7534,7 +7843,7 @@
         endInp.min = String(Number(cue.time).toFixed(1));
         endInp.max = String(studioState.totalDuration);
         endInp.className = 'cue-end-input';
-        endInp.title = 'Waktu selesai cue. Ini window TTS: teks yang lebih panjang akan dipangkas/dipercepat agar berakhir di sini. Kosong = mengikuti cue berikutnya.';
+        endInp.title = 'Waktu selesai cue. Ini window TTS: teks yang lebih panjang akan dipangkas/dipercepat dengan pitch dijaga agar berakhir di sini. Kosong = mengikuti cue berikutnya.';
         endInp.placeholder = 'end';
         endInp.value = Number.isFinite(Number(cue.end)) && Number(cue.end) > Number(cue.time) + 0.05
           ? Number(cue.end).toFixed(1)
@@ -7569,6 +7878,7 @@
           if (studioState.isPlaying && !studioState.isExporting && typeof restartPreviewAudioAtCurrentTime === 'function') {
             restartPreviewAudioAtCurrentTime();
           }
+          setTimeout(() => warmVoPitchPreserveForCue(cueRef), 120);
         });
         leftMeta.appendChild(endInp);
 
@@ -7590,10 +7900,11 @@
           voPill.title = staleVo
             ? 'Teks/emosi cue berubah setelah take ini dibuat. Klik Generate VO untuk cue ini agar audio mengikuti teks baru.'
             : (voPlan && voPlan.fitted
-              ? `TTS ${voPlan.originalDuration.toFixed(1)}s > window ${voPlan.windowSec.toFixed(1)}s; diputar ${voPlan.baseRate.toFixed(2)}× agar tidak menabrak cue berikutnya.` +
+              ? `TTS ${voPlan.originalDuration.toFixed(1)}s > window ${voPlan.windowSec.toFixed(1)}s; dipercepat ${voPlan.baseRate.toFixed(2)}× dengan pitch dijaga (time-stretch) agar tidak menabrak cue berikutnya.` +
                 ` Perpanjang end cue atau persingkat teks bila ingin 1.0×.` +
                 (voPlan.capped ? ' Sisa audio dipotong karena melebihi batas aman 1.8×.' : '')
-              : `VO tergenerate: ${cueVoClip.duration}s (${cueVoClip.voiceId || 'voice'})`);
+              : `VO tergenerate: ${cueVoClip.duration}s (${cueVoClip.voiceId || 'voice'})` +
+                (voPlan && shouldPitchPreserveVo(voPlan) ? ' · pitch dijaga (time-stretch).' : ''));
           voPill.innerHTML = `${uiIcon('mic')} ${voLabel}${staleVo ? ' · teks berubah' : ''}`;
           leftMeta.appendChild(voPill);
         }
@@ -7608,15 +7919,11 @@
         }
 
         const rightActions = document.createElement('div');
-        rightActions.style.display = 'flex';
-        rightActions.style.alignItems = 'center';
-        rightActions.style.justifyContent = 'flex-end';
-        rightActions.style.flexWrap = 'wrap';
-        rightActions.style.gap = '3px';
+        rightActions.className = 'cue-actions';
 
         const stateSel = document.createElement('select');
         stateSel.className = 'cue-state-select';
-        stateSel.title = 'Gaya emosi suara untuk ElevenLabs';
+        stateSel.title = 'Gaya emosi suara untuk ElevenLabs. Pilihan ini menjadi tag [emosi] di TTS (mis. Penasaran → [curious]).';
         VOCAL_STATES.forEach(vs => {
           const opt = document.createElement('option');
           opt.value = vs.value;
@@ -7632,7 +7939,7 @@
         rightActions.appendChild(stateSel);
 
         const pacingSel = document.createElement('select');
-        pacingSel.className = 'cue-state-select';
+        pacingSel.className = 'cue-state-select cue-pacing-select';
         pacingSel.title = 'Pacing VO untuk cue ini. Default Normal; mode ramp mempertahankan durasi total.';
         VO_PACING_OPTIONS.forEach(opt => {
           const o = document.createElement('option');
@@ -7652,8 +7959,12 @@
           if (studioState.isPlaying && !studioState.isExporting && typeof restartPreviewAudioAtCurrentTime === 'function') {
             restartPreviewAudioAtCurrentTime();
           }
+          setTimeout(() => warmVoPitchPreserveForCue(studioState.editableCues[idx]), 120);
         });
         rightActions.appendChild(pacingSel);
+
+        const cueActionButtons = document.createElement('div');
+        cueActionButtons.className = 'cue-action-buttons';
 
         const jumpBtn = document.createElement('button');
         jumpBtn.type = 'button';
@@ -7669,7 +7980,7 @@
           lastActiveCueIdx = -2;
           seekStageToTime(cue.time, 1 / 60);
         };
-        rightActions.appendChild(jumpBtn);
+        cueActionButtons.appendChild(jumpBtn);
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -7695,7 +8006,8 @@
           syncLiveStageOverlaysAtTime(studioState.currentTime);
           updateStudioTelemetryUI();
         };
-        rightActions.appendChild(delBtn);
+        cueActionButtons.appendChild(delBtn);
+        rightActions.appendChild(cueActionButtons);
 
         hdr.appendChild(leftMeta);
         hdr.appendChild(rightActions);
@@ -7712,6 +8024,7 @@
           syncLiveStageOverlaysAtTime(studioState.currentTime);
           updateCaptionLegibilityBadge(true);
           refreshCueBulkMeta();
+          autoGrowCueTextarea(ta);
         });
 
         item.appendChild(ta);
@@ -7762,6 +8075,7 @@
           studioState.lastRenderedCaptionKey = '';
           pushCuesBackToSandbox();
           if (typeof scheduleProjectAutosave === 'function') scheduleProjectAutosave();
+          autoGrowCueTextarea(ttsTa);
         });
         ttsBody.appendChild(ttsTa);
         ttsBody.appendChild(ttsTags);
@@ -7784,8 +8098,13 @@
         }
 
         ttsDetails.appendChild(ttsBody);
+        ttsDetails.addEventListener('toggle', () => {
+          if (ttsDetails.open) requestAnimationFrame(() => autoGrowCueTextarea(ttsTa));
+        });
         item.appendChild(ttsDetails);
         cueListEditor.appendChild(item);
+        autoGrowCueTextarea(ta);
+        autoGrowCueTextarea(ttsTa);
       });
       refreshVoStudioCueOptions();
       refreshSfxMapperUI();
@@ -9549,6 +9868,178 @@
       };
     }
 
+    // Pitch-preserving time-stretch (WSOLA) for fitted/paced VO. Varispeed
+    // playbackRate is cheap but raises pitch (10s → 7s is ~+6 semitones).
+    // This pre-renders the cue's VO at 1× with WSOLA; preview and export then
+    // play the stretched buffer, so only the timing changes.
+    const VO_PITCH_STRETCH_FRAME = 2048;
+    const voPitchStretchCache = new WeakMap();
+
+    function shouldPitchPreserveVo(plan) {
+      if (!plan) return false;
+      const minRate = Math.min(plan.rateStart, plan.rateEnd);
+      const maxRate = Math.max(plan.rateStart, plan.rateEnd);
+      // <3% speed change is below ~0.5 semitone; varispeed is inaudible there.
+      return maxRate > 1.03 || minRate < 0.97;
+    }
+
+    function voPitchPlanKey(plan) {
+      return [plan.offset, plan.sourceDuration, plan.rateStart, plan.rateEnd, plan.duration]
+        .map(value => Number(value).toFixed(4)).join('|');
+    }
+
+    function buildPitchPreservedVoBuffer(buffer, plan) {
+      if (!buffer || !plan || !(buffer.duration > 0.05)) return null;
+      const sr = buffer.sampleRate;
+      let frameSize = Math.min(VO_PITCH_STRETCH_FRAME, Math.floor(buffer.length / 2));
+      if (frameSize % 2) frameSize--;
+      if (frameSize < 256) return null;
+      const hop = frameSize / 2;
+      const outLen = Math.max(1, Math.round(plan.duration * sr));
+      if (outLen < frameSize) return null;
+      const startSample = Math.max(0, Math.round(plan.offset * sr));
+      const srcSamples = Math.min(
+        buffer.length - startSample,
+        Math.max(0, Math.round(plan.sourceDuration * sr))
+      );
+      if (srcSamples < frameSize) return null;
+
+      const channels = [];
+      for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+        channels.push(buffer.getChannelData(ch));
+      }
+      const outputChannels = channels.map(() => new Float32Array(outLen));
+      const window = new Float32Array(frameSize);
+      for (let i = 0; i < frameSize; i++) {
+        window[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / frameSize);
+      }
+
+      const templateLen = hop;
+      const tolerance = Math.max(2, Math.round(0.012 * sr));
+      const searchStep = Math.max(2, Math.round(sr / 12000));
+      const maxSrcStart = startSample + srcSamples - frameSize;
+      const outDur = Math.max(0.001, plan.duration);
+      const rateDelta = plan.rateEnd - plan.rateStart;
+      let prevSourceStart = startSample;
+      let frameIndex = 0;
+
+      for (let outPos = 0; outPos < outLen; outPos += hop) {
+        const t = outPos / sr;
+        const sourceX = Math.max(0, Math.min(
+          plan.sourceDuration,
+          plan.rateStart * t + (rateDelta * t * t) / (2 * outDur)
+        ));
+        const center = startSample + Math.round(sourceX * sr);
+        let sourceStart = Math.max(startSample, Math.min(maxSrcStart, center));
+
+        if (frameIndex > 0) {
+          const templateStart = prevSourceStart + hop;
+          if (templateStart + templateLen <= startSample + srcSamples) {
+            const low = Math.max(startSample, center - tolerance);
+            const high = Math.min(maxSrcStart, center + tolerance);
+            if (high >= low) {
+              let templateEnergy = 0;
+              for (let i = 0; i < templateLen; i += 2) {
+                const value = channels[0][templateStart + i];
+                templateEnergy += value * value;
+              }
+              if (templateEnergy > 1e-9) {
+                let bestScore = -Infinity;
+                let bestStart = sourceStart;
+                for (let candidate = low; candidate <= high; candidate += searchStep) {
+                  let dot = 0;
+                  let energy = 0;
+                  for (let i = 0; i < templateLen; i += 2) {
+                    const value = channels[0][candidate + i];
+                    dot += value * channels[0][templateStart + i];
+                    energy += value * value;
+                  }
+                  const score = dot / Math.sqrt(energy * templateEnergy + 1e-12);
+                  if (score > bestScore) {
+                    bestScore = score;
+                    bestStart = candidate;
+                  }
+                }
+                sourceStart = bestStart;
+              }
+            }
+          }
+        }
+
+        const remaining = Math.min(frameSize, outLen - outPos);
+        for (let ch = 0; ch < channels.length; ch++) {
+          const sourceChannel = channels[ch];
+          const outputChannel = outputChannels[ch];
+          for (let i = 0; i < remaining; i++) {
+            outputChannel[outPos + i] += sourceChannel[sourceStart + i] * window[i];
+          }
+        }
+        prevSourceStart = sourceStart;
+        frameIndex++;
+      }
+
+      // Avoid a hard cut if the requested duration ends mid-window.
+      const fadeLen = Math.min(outLen, Math.round(0.01 * sr));
+      if (fadeLen > 1) {
+        for (let ch = 0; ch < outputChannels.length; ch++) {
+          const data = outputChannels[ch];
+          for (let i = 0; i < fadeLen; i++) {
+            data[outLen - 1 - i] *= i / fadeLen;
+          }
+        }
+      }
+
+      const stretched = new AudioBuffer({
+        length: outLen,
+        sampleRate: sr,
+        numberOfChannels: buffer.numberOfChannels
+      });
+      outputChannels.forEach((data, ch) => stretched.copyToChannel(data, ch));
+      return stretched;
+    }
+
+    function getPitchPreservedVoBuffer(buffer, plan) {
+      if (!shouldPitchPreserveVo(plan)) return null;
+      const key = voPitchPlanKey(plan);
+      const cached = voPitchStretchCache.get(buffer);
+      if (cached && cached.key === key) return cached.buffer;
+      const stretched = buildPitchPreservedVoBuffer(buffer, plan);
+      if (stretched) voPitchStretchCache.set(buffer, { key, buffer: stretched });
+      return stretched;
+    }
+
+    function resolveVoPlaybackAudio(buffer, plan) {
+      if (!buffer || !plan) return null;
+      if (shouldPitchPreserveVo(plan)) {
+        const stretched = getPitchPreservedVoBuffer(buffer, plan);
+        if (stretched) {
+          return { buffer: stretched, duration: stretched.duration, pitchPreserved: true };
+        }
+      }
+      return { buffer, duration: buffer.duration, pitchPreserved: false };
+    }
+
+    function warmVoPitchPreserveForCue(cue) {
+      if (!cue || !cue.id) return;
+      const buffer = voCueBufferMap.get(cue.id);
+      if (!buffer) return;
+      const plan = getVoPlaybackPlan(cue, buffer);
+      if (!plan || !shouldPitchPreserveVo(plan)) return;
+      const run = () => {
+        try {
+          getPitchPreservedVoBuffer(buffer, plan);
+        } catch (err) {
+          log('Pitch-preserve VO gagal: ' + err.message);
+        }
+      };
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(run, { timeout: 1200 });
+      } else {
+        setTimeout(run, 0);
+      }
+    }
+
+
     // Map a buffer-time (alignment word timestamp) to the studio timeline for
     // the current fit/pacing plan. Used by captions so speeding a take up does
     // not leave karaoke words behind the voice.
@@ -9686,6 +10177,27 @@
         const when = Math.max(0, start - startSec);
         const maxContext = Math.max(0, clipDur - when);
         if (maxContext <= 0.01 || !plan) return;
+        const resolved = resolveVoPlaybackAudio(buffer, plan);
+        if (resolved && resolved.pitchPreserved) {
+          const intoSec = start < startSec ? startSec - start : 0;
+          const offsetSec = Math.max(0, Math.min(resolved.duration - 0.01, intoSec));
+          const playDur = Math.min(resolved.duration - offsetSec, maxContext);
+          if (playDur <= 0.01) return;
+          const src = offline.createBufferSource();
+          src.buffer = resolved.buffer;
+          const gain = offline.createGain();
+          gain.gain.value = mix.voGain;
+          src.connect(gain).connect(master);
+          src.playbackRate.value = 1;
+          if (plan.capped) {
+            const vol = mix.voGain;
+            const fadeAt = when + Math.max(0, playDur - 0.05);
+            gain.gain.setValueAtTime(vol, fadeAt);
+            gain.gain.linearRampToValueAtTime(0, when + playDur);
+          }
+          src.start(when, offsetSec, playDur);
+          return;
+        }
         let offset = plan.offset;
         let sourceDuration = plan.sourceDuration;
         let rateStart = plan.rateStart;
@@ -11471,6 +11983,7 @@
     // 9C. VO STUDIO (ELEVENLABS DIRECT API — KEY STORED IN LOCALSTORAGE ONLY)
     // =========================================================================
     const VO_API_KEY_STORAGE = 'shortsStudio.elevenLabsApiKey';
+    const VO_API_KEYS_STORAGE = 'shortsStudio.elevenLabsApiKeys';
     const VO_BASE_URL_STORAGE = 'shortsStudio.elevenLabsBaseUrl';
     const VO_MODEL_FALLBACK = [
       { model_id: 'eleven_v4', name: 'v4 — paling ekspresif (100k)', description: 'Kualitas tertinggi, 100.000 karakter' },
@@ -11487,6 +12000,8 @@
       'eleven_flash_v2', 'eleven_multilingual_v1'
     ];
     const VO_LIBRARY_ERROR_RE = /free users cannot use library voices/i;
+    const VO_MODEL_ACCESS_RE = /model.*(?:not found|does not exist|not available|no access)|does not have access to.*model|requires? (?:a )?(?:paid|higher).*plan/i;
+    const VO_KEY_ERROR_RE = /(?:invalid|missing|expired|revoked|incorrect|disabled).{0,24}(?:api.?key|token)|(?:api.?key|token).{0,24}(?:invalid|expired|revoked|not found|missing|disabled)|unauthori[sz]ed|authentication failed/i;
     const voModeTabsEl = document.getElementById('vo-mode-tabs');
     const voModeButtons = Array.from(document.querySelectorAll('#vo-mode-tabs [data-vo-mode]'));
     const voPaneMicEl = document.getElementById('vo-pane-mic');
@@ -11497,7 +12012,9 @@
     const voTierHintEl = document.getElementById('vo-tier-hint');
     const voTakeBadgeEl = document.getElementById('vo-take-badge');
     const voTakeHintEl = document.getElementById('vo-take-hint');
-    const voApiKeyEl = document.getElementById('vo-api-key');
+    const voApiKeyListEl = document.getElementById('vo-api-key-list');
+    const voKeyCountEl = document.getElementById('vo-key-count');
+    const btnVoAddKey = document.getElementById('btn-vo-add-key');
     const voBaseUrlEl = document.getElementById('vo-base-url');
     const voApiKeyShowEl = document.getElementById('vo-api-key-show');
     const btnVoClearKey = document.getElementById('btn-vo-clear-key');
@@ -11521,6 +12038,7 @@
     let voVoiceCache = [];
     let voModelCache = [];
     let voAccountFree = null;
+    let voActiveKeyIndex = 0;
     let voMode = 'mic';
     let voLastBaseUsed = '';
     let voAutoSwitchNote = '';
@@ -11560,6 +12078,109 @@
       } catch (_) { }
     }
 
+    function parseVoApiKeyList(value) {
+      const source = Array.isArray(value) ? value : [value];
+      const keys = [];
+      source.forEach((item) => {
+        String(item || '').split(/[\s,;]+/).forEach((part) => {
+          const key = part.trim();
+          if (key && keys.indexOf(key) === -1) keys.push(key);
+        });
+      });
+      return keys;
+    }
+
+    function readVoApiKeys() {
+      try {
+        const raw = localStorage.getItem(VO_API_KEYS_STORAGE);
+        if (raw) {
+          const parsed = parseVoApiKeyList(JSON.parse(raw));
+          if (parsed.length) return parsed;
+        }
+      } catch (_) { }
+      // Migrate the old single-key slot transparently.
+      return parseVoApiKeyList(readVoApiKey());
+    }
+
+    function saveVoApiKeys(value) {
+      const keys = parseVoApiKeyList(value);
+      try {
+        if (keys.length) localStorage.setItem(VO_API_KEYS_STORAGE, JSON.stringify(keys));
+        else localStorage.removeItem(VO_API_KEYS_STORAGE);
+      } catch (_) { }
+      // Keep the legacy single-key slot in sync (first key only). Extra keys
+      // never go there, and nothing is written to project snapshots or ZIPs.
+      saveVoApiKey(keys[0] || '');
+      return keys;
+    }
+
+    function getVoApiKeyRows() {
+      if (!voApiKeyListEl) return readVoApiKeys();
+      return Array.from(voApiKeyListEl.querySelectorAll('input[data-vo-key]'))
+        .map(input => String(input.value || ''));
+    }
+
+    function getVoApiKeys() {
+      const rows = parseVoApiKeyList(getVoApiKeyRows());
+      // An all-empty editor row must not hide a key restored from storage
+      // (legacy imports or a project opened before the editor rendered).
+      return rows.length ? rows : readVoApiKeys();
+    }
+
+    function getVoApiKey() {
+      return getVoApiKeys()[0] || '';
+    }
+
+    function updateVoKeyCount() {
+      if (!voKeyCountEl) return;
+      const count = getVoApiKeys().length;
+      voKeyCountEl.textContent = `${count} key`;
+    }
+
+    function renderVoApiKeyRows(keys, options = {}) {
+      if (!voApiKeyListEl) return;
+      const rows = Array.isArray(keys) ? keys.map(key => String(key || '')) : [];
+      if (!rows.length) rows.push('');
+      const showPlain = Boolean(voApiKeyShowEl && voApiKeyShowEl.checked);
+      voApiKeyListEl.textContent = '';
+      rows.forEach((key, index) => {
+        const row = document.createElement('div');
+        row.className = 'vo-key-item';
+        const num = document.createElement('span');
+        num.className = 'vo-key-num';
+        num.textContent = String(index + 1);
+        const input = document.createElement('input');
+        if (index === 0) input.id = 'vo-api-key';
+        input.type = showPlain ? 'text' : 'password';
+        input.dataset.voKey = '1';
+        input.placeholder = 'sk_...';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.value = key;
+        input.setAttribute('aria-label', `API key ${index + 1}`);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'outline btn-sm';
+        remove.dataset.voKeyRemove = String(index);
+        remove.textContent = 'Hapus';
+        remove.setAttribute('aria-label', `Hapus API key ${index + 1}`);
+        remove.disabled = rows.length === 1;
+        row.append(num, input, remove);
+        voApiKeyListEl.appendChild(row);
+      });
+      updateVoKeyCount();
+      if (Number.isInteger(options.focusIndex)) {
+        const inputs = voApiKeyListEl.querySelectorAll('input[data-vo-key]');
+        const target = inputs[options.focusIndex];
+        if (target) target.focus();
+      }
+    }
+
+    function focusFirstVoApiKey() {
+      const first = document.getElementById('vo-api-key');
+      if (first) first.focus();
+    }
+
     function readVoBaseUrl() {
       try {
         return String(localStorage.getItem(VO_BASE_URL_STORAGE) || '');
@@ -11581,10 +12202,6 @@
       if (!base) base = 'https://api.elevenlabs.io/v1';
       if (!/\/v\d+$/i.test(base)) base += '/v1';
       return base;
-    }
-
-    function getVoApiKey() {
-      return String((voApiKeyEl && voApiKeyEl.value) || readVoApiKey() || '').trim();
     }
 
     function getVoStudioApiBase() {
@@ -11614,6 +12231,69 @@
       if (res.status === 403) return detail || 'Akses ditolak (403) — cek permission API key.';
       if (res.status === 429) return detail || 'Rate limit / kuota habis (429). Coba lagi nanti.';
       return detail || `HTTP ${res.status}`;
+    }
+
+    function isVoKeyRetryStatus(status) {
+      return status === 401 || status === 402 || status === 403
+        || status === 429 || status >= 500;
+    }
+
+    // Every ElevenLabs call goes through this loop: try the active key, then
+    // the rest in order. Auth/quota/network/server failures move to the next
+    // key; request-shape errors (400/422) stop immediately. Key values are
+    // never logged or written to the project.
+    async function voFetchWithKeyFallback(makeRequest) {
+      const keys = getVoApiKeys();
+      if (!keys.length) throw new Error('Isi ElevenLabs API Key dulu.');
+      const start = Math.min(Math.max(0, voActiveKeyIndex), keys.length - 1);
+      const failures = [];
+      for (let attempt = 0; attempt < keys.length; attempt++) {
+        const index = (start + attempt) % keys.length;
+        let result;
+        try {
+          result = await makeRequest(keys[index], index);
+        } catch (err) {
+          const message = /Failed to fetch|NetworkError|Load failed/i.test(String(err && err.message))
+            ? 'jaringan/CORS gagal'
+            : String((err && err.message) || err);
+          failures.push(`key ${index + 1}: ${message}`);
+          continue;
+        }
+        const res = result && result.response ? result.response : result;
+        if (res.ok) {
+          if (index !== start && keys.length > 1) {
+            log(`VO Studio: key #${index + 1}/${keys.length} dipakai setelah key sebelumnya gagal.`);
+          }
+          voActiveKeyIndex = index;
+          return {
+            res,
+            data: result && result.data,
+            keyIndex: index,
+            keyCount: keys.length
+          };
+        }
+        const message = await readElevenLabsError(res);
+        failures.push(`key ${index + 1}: ${message}`);
+        const retryable = isVoKeyRetryStatus(res.status)
+          || VO_KEY_ERROR_RE.test(message)
+          || (res.status === 400 && (
+            VO_LIBRARY_ERROR_RE.test(message) || VO_MODEL_ACCESS_RE.test(message)
+          ));
+        if (!retryable) {
+          const error = new Error(message);
+          error.status = res.status;
+          error.keyIndex = index;
+          error.keyCount = keys.length;
+          throw error;
+        }
+      }
+      const shown = failures.slice(0, 3).join(' · ');
+      const extra = failures.length > 3 ? ` (+${failures.length - 3} lagi)` : '';
+      const error = new Error(keys.length > 1
+        ? `Semua ${keys.length} API key gagal. ${shown}${extra}`
+        : (failures[0] || 'Permintaan ElevenLabs gagal.'));
+      error.keyCount = keys.length;
+      throw error;
     }
 
     function getElevenLabsApiOrigin(base) {
@@ -11830,26 +12510,32 @@
           ? 'Voice ini dari Voice Library. Paket Free tidak bisa memakainya lewat API — pilih voice grup "Premade" lalu Generate lagi.'
           : 'Voice ini dari Voice Library. Klik "Muat Voice & Model", pilih voice grup "Premade", lalu Generate lagi.';
       }
-      if (/model.*(?:not found|does not exist|not available|no access)|does not have access to.*model|requires? (?:a )?(?:paid|higher).*plan/i.test(message)) {
+      if (VO_MODEL_ACCESS_RE.test(message)) {
         return 'Model ini tidak tersedia untuk akun/paket Anda. Pilih Multilingual v2 atau model lain di dropdown.';
       }
       if (/quota|character limit|exceeded|insufficient/i.test(message)) {
         return 'Kuota karakter ElevenLabs habis. Cek usage di dashboard ElevenLabs.';
       }
+      if (/Failed to fetch|NetworkError|Load failed|jaringan\/CORS gagal/i.test(message)) {
+        return 'Gagal menghubungi ElevenLabs (CORS/jaringan). Cek Base URL dan koneksi.';
+      }
       return message;
     }
 
-    async function fetchElevenLabsSubscription(base, key) {
+    async function fetchElevenLabsSubscription(base) {
       try {
-        const res = await fetch(`${base}/user/subscription`, {
-          method: 'GET',
-          headers: {
-            'xi-api-key': key,
-            Accept: 'application/json'
-          }
+        const { data } = await voFetchWithKeyFallback(async (key) => {
+          const res = await fetch(`${base}/user/subscription`, {
+            method: 'GET',
+            headers: {
+              'xi-api-key': key,
+              Accept: 'application/json'
+            }
+          });
+          if (!res.ok) return { response: res };
+          return { response: res, data: await res.json() };
         });
-        if (!res.ok) return null;
-        const data = await res.json();
+        if (!data) return null;
         const tier = String(data.tier || '').toLowerCase();
         const status = String(data.status || '').toLowerCase();
         if (!tier && !status) return null;
@@ -11865,16 +12551,19 @@
       }
     }
 
-    async function fetchElevenLabsModels(base, key) {
-      const res = await fetch(`${base}/models`, {
-        method: 'GET',
-        headers: {
-          'xi-api-key': key,
-          Accept: 'application/json'
-        }
+    async function fetchElevenLabsModels(base) {
+      const { data } = await voFetchWithKeyFallback(async (key) => {
+        const res = await fetch(`${base}/models`, {
+          method: 'GET',
+          headers: {
+            'xi-api-key': key,
+            Accept: 'application/json'
+          }
+        });
+        if (!res.ok) return { response: res };
+        return { response: res, data: await res.json() };
       });
-      if (!res.ok) throw new Error(await readElevenLabsError(res));
-      const data = await res.json();
+      if (!data) throw new Error('Response model ElevenLabs tidak valid.');
       const list = Array.isArray(data) ? data : (Array.isArray(data.models) ? data.models : []);
       return list
         .filter(model => model && model.model_id && model.can_do_text_to_speech !== false && model.requires_alpha_access !== true)
@@ -11885,32 +12574,34 @@
         }));
     }
 
-    async function fetchElevenLabsVoices(base, key) {
-      const headers = {
-        'xi-api-key': key,
-        Accept: 'application/json'
-      };
+    async function fetchElevenLabsVoices(base) {
       const origin = getElevenLabsApiOrigin(base);
-      if (origin) {
-        const res = await fetch(`${origin}/v2/voices?page_size=100&include_total_count=false`, {
+      const { data } = await voFetchWithKeyFallback(async (key) => {
+        const headers = {
+          'xi-api-key': key,
+          Accept: 'application/json'
+        };
+        if (origin) {
+          const v2 = await fetch(`${origin}/v2/voices?page_size=100&include_total_count=false`, {
+            method: 'GET',
+            headers
+          });
+          if (v2.ok) {
+            const v2Data = await v2.json();
+            const v2List = Array.isArray(v2Data) ? v2Data : (Array.isArray(v2Data.voices) ? v2Data.voices : []);
+            if (v2List.length) return { response: v2, data: v2Data };
+          } else if (v2.status !== 404 && v2.status !== 405) {
+            return { response: v2 };
+          }
+        }
+        const res = await fetch(`${base}/voices`, {
           method: 'GET',
           headers
         });
-        if (res.ok) {
-          const data = await res.json();
-          const list = Array.isArray(data) ? data : (Array.isArray(data.voices) ? data.voices : []);
-          const voices = list.map(normalizeVoVoice).filter(voice => voice.voice_id);
-          if (voices.length) return voices;
-        } else if (res.status !== 404 && res.status !== 405) {
-          throw new Error(await readElevenLabsError(res));
-        }
-      }
-      const res = await fetch(`${base}/voices`, {
-        method: 'GET',
-        headers
+        if (!res.ok) return { response: res };
+        return { response: res, data: await res.json() };
       });
-      if (!res.ok) throw new Error(await readElevenLabsError(res));
-      const data = await res.json();
+      if (!data) throw new Error('Response voice ElevenLabs tidak valid.');
       const list = Array.isArray(data) ? data : (Array.isArray(data.voices) ? data.voices : []);
       return list.map(normalizeVoVoice).filter(voice => voice.voice_id);
     }
@@ -11918,7 +12609,7 @@
     function applyVoAccountTierHint() {
       if (!voTierHintEl) return;
       if (!getVoApiKey()) {
-        voTierHintEl.textContent = 'Isi API key lalu Muat Voice & Model.';
+        voTierHintEl.textContent = 'Isi minimal satu API key lalu Muat Voice & Model.';
         voTierHintEl.style.color = '';
         return;
       }
@@ -12165,7 +12856,7 @@
       if (storedBase && (!vs.baseUrl || vs.baseUrl === 'https://api.elevenlabs.io/v1')) {
         vs.baseUrl = normalizeVoApiBase(storedBase);
       }
-      if (voApiKeyEl) voApiKeyEl.value = readVoApiKey();
+      renderVoApiKeyRows(readVoApiKeys());
       if (voBaseUrlEl) voBaseUrlEl.value = vs.baseUrl || 'https://api.elevenlabs.io/v1';
       voLastBaseUsed = normalizeVoApiBase(vs.baseUrl);
       renderVoModelOptions(voModelCache, vs.modelId);
@@ -12173,12 +12864,13 @@
       renderVoVoiceOptions();
       applyVoAccountTierHint();
       setVoApiBadge(false);
-      setVoMode(voApiKeyEl && voApiKeyEl.value ? 'api' : 'mic');
+      setVoMode(getVoApiKeys().length ? 'api' : 'mic');
     }
 
     function applyVoStudioControlsToState(finalizeBase = false, apiChanged = false) {
       const vs = studioState.voStudio;
-      if (voApiKeyEl) saveVoApiKey(voApiKeyEl.value);
+      saveVoApiKeys(getVoApiKeyRows());
+      if (voActiveKeyIndex >= getVoApiKeys().length) voActiveKeyIndex = 0;
       if (voBaseUrlEl) {
         const nextBase = normalizeVoApiBase(voBaseUrlEl.value);
         const baseChanged = Boolean(finalizeBase && voLastBaseUsed && nextBase !== voLastBaseUsed);
@@ -12209,14 +12901,52 @@
       if (typeof scheduleProjectAutosave === 'function') scheduleProjectAutosave();
     }
 
-    if (voApiKeyEl) {
-      voApiKeyEl.addEventListener('change', () => {
+    if (voApiKeyListEl) {
+      voApiKeyListEl.addEventListener('input', (event) => {
+        if (!event.target.matches('input[data-vo-key]')) return;
+        applyVoStudioControlsToState(false, true);
+        updateVoKeyCount();
+      });
+      voApiKeyListEl.addEventListener('change', (event) => {
+        if (!event.target.matches('input[data-vo-key]')) return;
         voAccountFree = null;
+        // A pasted "key1 key2" row is split into separate rows. Re-render only
+        // when the counts differ so blurring a normal row does not replace the
+        // button the user is about to click.
+        const rows = getVoApiKeyRows();
+        const keys = parseVoApiKeyList(rows);
+        const filled = rows.filter(row => String(row || '').trim()).length;
+        saveVoApiKeys(keys);
+        if (keys.length !== filled || (keys.length === 0 && rows.length !== 1)) {
+          renderVoApiKeyRows(keys.length ? keys : ['']);
+        }
         renderVoVoiceOptions();
         applyVoAccountTierHint();
         applyVoStudioControlsToState(true, true);
       });
-      voApiKeyEl.addEventListener('input', () => applyVoStudioControlsToState(false, true));
+      voApiKeyListEl.addEventListener('click', (event) => {
+        const remove = event.target.closest('[data-vo-key-remove]');
+        if (!remove) return;
+        const rows = getVoApiKeyRows();
+        const index = Number(remove.dataset.voKeyRemove);
+        if (index >= 0) rows.splice(index, 1);
+        const next = parseVoApiKeyList(rows);
+        renderVoApiKeyRows(next.length ? next : [''], {
+          focusIndex: Math.min(index, Math.max(0, next.length - 1))
+        });
+        saveVoApiKeys(next);
+        voAccountFree = null;
+        applyVoAccountTierHint();
+        applyVoStudioControlsToState(false, true);
+      });
+    }
+    if (btnVoAddKey) {
+      btnVoAddKey.addEventListener('click', () => {
+        const rows = getVoApiKeyRows();
+        rows.push('');
+        renderVoApiKeyRows(rows, { focusIndex: rows.length - 1 });
+        updateVoKeyCount();
+      });
     }
     if (voBaseUrlEl) {
       voBaseUrlEl.addEventListener('change', () => applyVoStudioControlsToState(true, true));
@@ -12240,47 +12970,58 @@
     voModeButtons.forEach((btn) => {
       btn.addEventListener('click', () => setVoMode(btn.dataset.voMode));
     });
-    if (voApiKeyShowEl && voApiKeyEl) {
+    if (voApiKeyShowEl) {
       voApiKeyShowEl.addEventListener('change', () => {
-        voApiKeyEl.type = voApiKeyShowEl.checked ? 'text' : 'password';
+        const type = voApiKeyShowEl.checked ? 'text' : 'password';
+        if (!voApiKeyListEl) return;
+        voApiKeyListEl.querySelectorAll('input[data-vo-key]').forEach((input) => {
+          input.type = type;
+        });
       });
     }
     if (btnVoClearKey) {
       btnVoClearKey.addEventListener('click', () => {
-        saveVoApiKey('');
-        if (voApiKeyEl) voApiKeyEl.value = '';
-        if (voApiKeyShowEl) voApiKeyShowEl.checked = false;
-        if (voApiKeyEl) voApiKeyEl.type = 'password';
+        saveVoApiKeys([]);
+        voActiveKeyIndex = 0;
+        renderVoApiKeyRows(['']);
+        if (voApiKeyShowEl) {
+          voApiKeyShowEl.checked = false;
+          voApiKeyListEl.querySelectorAll('input[data-vo-key]').forEach((input) => {
+            input.type = 'password';
+          });
+        }
         voAccountFree = null;
         renderVoVoiceOptions();
         applyVoAccountTierHint();
         setVoApiBadge(false);
         setVoMode('api');
-        setVoStudioStatus('API key dihapus dari browser ini.', 'warn');
-        log('VO Studio: API key ElevenLabs dihapus dari localStorage.');
-        if (voApiKeyEl) voApiKeyEl.focus();
+        setVoStudioStatus('Semua API key dihapus dari browser ini.', 'warn');
+        log('VO Studio: semua API key ElevenLabs dihapus dari localStorage.');
+        focusFirstVoApiKey();
       });
     }
     voCueSelectEl.addEventListener('change', refreshVoStudioCueOptions);
 
     async function loadElevenLabsVoices() {
       const base = getVoStudioApiBase();
-      const key = getVoApiKey();
-      if (!key) {
+      const keyCount = getVoApiKeys().length;
+      if (!keyCount) {
         setVoMode('api');
-        setVoStudioStatus('Isi ElevenLabs API Key dulu.', 'err');
-        if (voApiKeyEl) voApiKeyEl.focus();
+        setVoStudioStatus('Isi minimal satu ElevenLabs API Key dulu.', 'err');
+        focusFirstVoApiKey();
         return;
       }
       voStudioBusy = true;
       voAutoSwitchNote = '';
       refreshVoStudioCueOptions();
-      setVoStudioStatus('Memuat voice, model, dan paket dari ElevenLabs…');
+      setVoStudioStatus(keyCount > 1
+        ? `Memuat voice, model, dan paket dari ElevenLabs (${keyCount} key, coba berurutan)…`
+        : 'Memuat voice, model, dan paket dari ElevenLabs…');
       try {
         const [voicesResult, modelsResult, tierResult] = await Promise.allSettled([
-          fetchElevenLabsVoices(base, key),
-          fetchElevenLabsModels(base, key),
-          fetchElevenLabsSubscription(base, key)
+          fetchElevenLabsVoices(base),
+          fetchElevenLabsModels(base),
+          fetchElevenLabsSubscription(base)
         ]);
         if (voicesResult.status === 'rejected') throw voicesResult.reason;
         voVoiceCache = voicesResult.value;
@@ -12305,8 +13046,11 @@
           ? `${voModelSelectEl.options.length} model`
           : 'model bawaan';
         const freeNote = voAccountFree === true ? ' Voice Library dinonaktifkan.' : '';
+        const keyNote = keyCount > 1
+          ? ` Key #${Math.min(voActiveKeyIndex + 1, keyCount)}/${keyCount} dipakai.`
+          : '';
         setVoStudioStatus(
-          `${voVoiceCache.length} voice · ${modelLabel} · ${tierLabel}.${freeNote}`,
+          `${voVoiceCache.length} voice · ${modelLabel} · ${tierLabel}.${freeNote}${keyNote}`,
           voAccountFree === true ? 'warn' : 'ok'
         );
         log(`VO Studio: ${voVoiceCache.length} voice, ${voModelSelectEl.options.length} model dimuat langsung dari ElevenLabs API (${tierLabel}).`);
@@ -12388,31 +13132,33 @@
       const text = getVoCueTtsText(cue);
       if (!text) throw new Error('Tidak ada teks untuk TTS: cue kosong atau semua tag sudah dimapping ke file SFX.');
       const base = getVoStudioApiBase();
-      const key = getVoApiKey();
-      if (!key) throw new Error('Isi ElevenLabs API Key dulu.');
+      if (!getVoApiKeys().length) throw new Error('Isi minimal satu ElevenLabs API Key dulu.');
       const voiceId = String(options.voiceId || vs.voiceId || voVoiceSelectEl.value || '');
       if (!voiceId) throw new Error('Pilih voice dulu (Muat Voice & Model).');
 
       const requestVo = async (targetVoiceId) => {
-        const res = await fetch(`${base}/text-to-speech/${encodeURIComponent(targetVoiceId)}/with-timestamps`, {
-          method: 'POST',
-          headers: {
-            'xi-api-key': key,
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            text,
-            model_id: vs.modelId,
-            voice_settings: {
-              stability: Number(vs.stability),
-              similarity_boost: Number(vs.similarity),
-              style: 0,
-              use_speaker_boost: true
-            }
-          })
+        const body = JSON.stringify({
+          text,
+          model_id: vs.modelId,
+          voice_settings: {
+            stability: Number(vs.stability),
+            similarity_boost: Number(vs.similarity),
+            style: 0,
+            use_speaker_boost: true
+          }
         });
-        if (!res.ok) throw new Error(await readElevenLabsError(res));
+        const { res } = await voFetchWithKeyFallback((key) => fetch(
+          `${base}/text-to-speech/${encodeURIComponent(targetVoiceId)}/with-timestamps`,
+          {
+            method: 'POST',
+            headers: {
+              'xi-api-key': key,
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body
+          }
+        ));
 
         const contentType = String(res.headers.get('content-type') || '');
         let bytes = null;
@@ -12480,6 +13226,7 @@
           studioState.lastRenderedCaptionKey = '';
         }
       }
+      warmVoPitchPreserveForCue(cue);
       return entry;
     }
 
@@ -12501,12 +13248,12 @@
         voAutoSwitchNote = '';
         const plan = getVoPlaybackPlan(cue, voCueBufferMap.get(cue.id));
         const fitNote = plan && plan.fitted
-          ? ` Diputar ${plan.baseRate.toFixed(2)}× (${plan.originalDuration.toFixed(1)}s → ${plan.duration.toFixed(1)}s) agar muat window ${plan.windowSec.toFixed(1)}s dan tidak menabrak cue berikutnya.` +
+          ? ` Dipercepat ${plan.baseRate.toFixed(2)}× dengan pitch dijaga (time-stretch; ${plan.originalDuration.toFixed(1)}s → ${plan.duration.toFixed(1)}s) agar muat window ${plan.windowSec.toFixed(1)}s dan tidak menabrak cue berikutnya.` +
             (plan.capped ? ' Teks melebihi batas aman 1.8×; sisa audio dipotong dengan fade.' : '')
           : (plan && plan.trimmed ? ` Silence tepi dipangkas (${plan.originalDuration.toFixed(1)}s → ${plan.duration.toFixed(1)}s).` : '');
         setVoStudioStatus(`VO siap: ${entry.duration.toFixed(1)}s (${entry.voiceId}).${note}${tagNote}${fitNote}`, 'ok');
         log(`VO Studio: cue "${stripSfxTags(cue.text).slice(0, 32)}" → ${entry.duration.toFixed(1)}s.` +
-          (plan && plan.fitted ? ` Fitted ${plan.baseRate.toFixed(2)}× ke ${plan.duration.toFixed(1)}s.` : ''));
+          (plan && plan.fitted ? ` Pitch-preserved fit ${plan.baseRate.toFixed(2)}× ke ${plan.duration.toFixed(1)}s.` : ''));
         renderCueEditorList();
         refreshVoStudioCueOptions();
         if (typeof scheduleMixAnalysis === 'function') scheduleMixAnalysis(150);
@@ -12806,6 +13553,7 @@
       }
       if (typeof scheduleMixAnalysis === 'function') scheduleMixAnalysis(200);
       if (typeof updateExportSummaryUI === 'function') updateExportSummaryUI();
+      studioState.editableCues.forEach(cue => warmVoPitchPreserveForCue(cue));
     }
 
     syncVoStudioControls();
@@ -13063,6 +13811,17 @@
       if (token !== previewAudioToken) return false;
       const total = Math.max(0.5, Number(studioState.totalDuration) || 0.5);
       const start = Math.max(0, Math.min(total - 0.02, Number(atSec) || 0));
+      // Pre-render pitch-preserved VO before scheduling the AudioContext clock.
+      // Otherwise a 0.4s WSOLA build would make startCtx stale and clip the
+      // beginning of the first play after an end/pacing change.
+      getVoCueClipsForRange(start, total).forEach(({ buffer, plan }) => {
+        if (!plan) return;
+        try {
+          resolveVoPlaybackAudio(buffer, plan);
+        } catch (err) {
+          log('Pitch-preserve preview gagal: ' + err.message);
+        }
+      });
       const mix = studioState.audioMix || {};
       const rate = Math.max(0.25, Math.min(3, Number(studioState.playbackSpeed) || 1));
       const remaining = Math.max(0.05, total - start);
@@ -13089,16 +13848,36 @@
         let offset = rel >= 0 ? 0 : Math.min(buffer.duration, -rel);
         if (loop && offset >= buffer.duration) offset = offset % buffer.duration;
         const src = ctx.createBufferSource();
-        src.buffer = buffer;
         src.loop = Boolean(loop);
         src.playbackRate.value = rate;
         const gain = ctx.createGain();
         gain.gain.value = Math.max(0, Number(volume) || 0);
         src.connect(gain).connect(master);
         if (loop) {
+          src.buffer = buffer;
           src.start(when, offset);
           try { src.stop(when + remaining / rate); } catch (_) { }
         } else if (plan) {
+          const resolved = resolveVoPlaybackAudio(buffer, plan);
+          if (resolved && resolved.pitchPreserved) {
+            const intoSec = rel < 0 ? -rel : 0;
+            const offsetSec = Math.max(0, Math.min(resolved.duration - 0.01, intoSec));
+            const maxBufferDur = Math.max(0, remaining - Math.max(0, rel)) * rate;
+            const playDur = Math.min(resolved.duration - offsetSec, maxBufferDur);
+            if (playDur <= 0.01) return null;
+            src.buffer = resolved.buffer;
+            if (plan.capped) {
+              const vol = Math.max(0, Number(volume) || 0);
+              const contextDur = playDur / rate;
+              const fadeAt = when + Math.max(0, contextDur - 0.05);
+              gain.gain.setValueAtTime(vol, fadeAt);
+              gain.gain.linearRampToValueAtTime(0, when + contextDur);
+            }
+            src.start(when, offsetSec, playDur);
+            sources.push(src);
+            return { src, when };
+          }
+          src.buffer = buffer;
           let playBufferDur = plan.sourceDuration;
           let rateStart = rate * plan.rateStart;
           let rateEnd = rate * plan.rateEnd;
@@ -13134,6 +13913,7 @@
         } else {
           const playDur = Math.min(buffer.duration - offset, remaining - Math.max(0, rel));
           if (playDur <= 0.01) return null;
+          src.buffer = buffer;
           src.start(when, offset, playDur);
         }
         sources.push(src);
@@ -13964,7 +14744,7 @@
           const f = fitted[0];
           warn(
             'vo-fit',
-            `${fitted.length} cue VO lebih panjang dari window-nya; diputar dipercepat agar tidak menabrak cue berikutnya` +
+            `${fitted.length} cue VO lebih panjang dari window-nya; dipercepat dengan pitch dijaga (time-stretch) agar tidak menabrak cue berikutnya` +
             ` (contoh "${stripSfxTags(f.cue.text).slice(0, 28)}": ${f.plan.originalDuration.toFixed(1)}s → ${f.plan.duration.toFixed(1)}s, ${f.plan.baseRate.toFixed(2)}×).`,
             'vo'
           );
@@ -14291,7 +15071,7 @@
       return (h >>> 0).toString(16).padStart(8, '0');
     }
 
-    function buildDeliveryManifest() {
+    function buildDeliveryManifest(exportModeOverride = null) {
       const dm = studioState.deliveryMeta;
       const limits = getDeliveryLimits();
       const resParts = String(exportResSelect.value || '1080x1920').split('x').map(Number);
@@ -14332,6 +15112,7 @@
           limits
         },
         export: {
+          mode: exportModeOverride || studioState.exportMode,
           codec: studioState.exportCodec,
           fps: studioState.exportFps,
           resolution: { w: resParts[0] || 1080, h: resParts[1] || 1920 },
@@ -14704,7 +15485,8 @@
       const codecLabel = studioState.exportCodec === 'vp9' ? 'VP9' : 'H.264';
       const modeLabel = captionWordModeLabel(studioState.captionStyle?.wordMode || 'all');
       title.textContent = `Batch memakai setelan 4.1: ${resLabel} · ${fpsLabel} · ${bitrateLabel} · ${codecLabel}`;
-      desc.textContent = `Trim ${startSec.toFixed(1)}s–${endSec.toFixed(1)}s · ${buildCaptionTimingChunks().length} chunk caption (${modeLabel}) · cover 1080×1920.`;
+      const batchModeNote = studioState.exportMode === 'realtime' ? ' · video batch selalu Per Frame (MP4)' : '';
+      desc.textContent = `Trim ${startSec.toFixed(1)}s–${endSec.toFixed(1)}s · ${buildCaptionTimingChunks().length} chunk caption (${modeLabel}) · cover 1080×1920${batchModeNote}.`;
     }
 
     function waitForExportFinished(timeoutMs = 240000) {
@@ -14728,14 +15510,32 @@
     }
 
     async function exportVideoForPackage() {
-      const wait = waitForExportFinished();
-      btnExportMp4.click();
-      const detail = await wait;
-      if (!detail.ok) throw new Error(detail.cancelled ? 'Export dibatalkan.' : (detail.error || 'Export gagal.'));
-      const captured = packageDownloadCapture || [];
-      const mp4 = captured.filter(f => String(f.filename).endsWith('.mp4')).pop();
-      if (!mp4) throw new Error('MP4 tidak tertangkap untuk package.');
-      return mp4;
+      // Batch packaging promises MP4 for every platform, so it must not depend
+      // on whether MediaRecorder can mux MP4 in this browser. Per-frame WebCodecs
+      // is deterministic; real-time stays available for manual exports.
+      const prevMode = exportModeSelect?.value || studioState.exportMode;
+      if (prevMode !== 'frames') {
+        exportModeSelect.value = 'frames';
+        studioState.exportMode = 'frames';
+        updateExportModeUI();
+      }
+      try {
+        const wait = waitForExportFinished();
+        btnExportMp4.click();
+        const detail = await wait;
+        if (!detail.ok) throw new Error(detail.cancelled ? 'Export dibatalkan.' : (detail.error || 'Export gagal.'));
+        const captured = packageDownloadCapture || [];
+        const mp4 = captured.filter(f => String(f.filename).endsWith('.mp4')).pop();
+        if (!mp4) throw new Error('MP4 tidak tertangkap untuk package.');
+        return mp4;
+      } finally {
+        if (prevMode !== 'frames') {
+          const modeEl = document.getElementById('export-mode');
+          if (modeEl) modeEl.value = 'realtime';
+          studioState.exportMode = 'realtime';
+          updateExportModeUI();
+        }
+      }
     }
 
     async function buildCoverBlobForPackage() {
@@ -14850,6 +15650,7 @@
         ` - FPS: ${studioState.exportFps}`,
         ` - Bitrate: ${Math.round(studioState.exportBitrate / 1_000_000)} Mbps`,
         ` - Codec: ${studioState.exportCodec === 'vp9' ? 'VP9' : 'H.264 (AVC)'}`,
+        ' - Mode: Per Frame (WebCodecs; MP4 deterministik untuk batch)',
         ` - Trim: ${startSec.toFixed(1)}s → ${endSec.toFixed(1)}s`,
         '',
         'CAPTIONS',
@@ -14950,7 +15751,7 @@
             const metadata = composeDeliveryMetadata();
             files.push({ name: `${slug}/metadata.txt`, data: textToUint8(metadata || '(metadata kosong)') });
             fileNames.push(`${slug}/metadata.txt`);
-            const manifest = buildDeliveryManifest();
+            const manifest = buildDeliveryManifest('frames');
             manifest.caption = {
               ...(manifest.caption || {}),
               chunks: buildCaptionTimingChunks(packageSrtRange).length,
@@ -15029,17 +15830,208 @@
 
     // 11. EXPORT VIDEO (.MP4 — H.264 / VP9, INSTANT ABORT & FULL RESET)
     // =========================================================================
+    const exportModeSelect = document.getElementById('export-mode');
+    const exportModeHintEl = document.getElementById('export-mode-hint');
     const exportCodecSelect = document.getElementById('export-codec');
     const exportResSelect = document.getElementById('export-res');
     const exportBitrateSelect = document.getElementById('export-bitrate');
     const exportFpsSelect = document.getElementById('export-fps');
+    const exportAccelSelect = document.getElementById('export-accel');
+    const encoderInfoEl = document.getElementById('encoder-info');
     const exportEstBadge = document.getElementById('export-est-badge');
     const btnExportMp4 = document.getElementById('btn-export-mp4');
     const btnCancelExport = document.getElementById('btn-cancel-export');
     const progressBar = document.getElementById('render-progress-bar');
     const statFramesEl = document.getElementById('stat-frames');
+    const statFramesLabelEl = document.getElementById('stat-frames-label');
     const statFpsEl = document.getElementById('stat-fps');
     const statEtaEl = document.getElementById('stat-eta');
+
+    // WebCodecs does not expose whether the browser actually picked a hardware
+    // encoder. The next best signal is the WebGL renderer: SwiftShader/llvmpipe
+    // means a CI/headless box without a real GPU, so asking for hardware would
+    // only make the browser retry and fall back. Detect once, then honor the
+    // user's Auto/Hardware/Software choice. (A Worker is not a magic CPU
+    // multiplier here: libvpx/x264 already use the encoder's worker threads;
+    // a second Worker would split one stream and complicate GOP/muxing.)
+    let encoderEnvCache = null;
+    function detectEncoderEnvironment() {
+      if (encoderEnvCache) return encoderEnvCache;
+      let renderer = 'WebGL tidak tersedia';
+      let software = true;
+      try {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+        if (gl) {
+          const ext = gl.getExtension('WEBGL_debug_renderer_info');
+          renderer = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || 'unknown');
+          software = /swiftshader|llvmpipe|softpipe|software|basic render|mesa offscreen|virtualbox/i.test(renderer);
+          // Some headless builds hide the unmasked renderer and return a generic
+          // string. Treat generic + headless as software so CI still avoids
+          // asking for a GPU encoder that cannot exist.
+          const generic = !renderer || /^(WebKit WebGL|Mozilla|unknown)$/i.test(renderer);
+          if (generic && /HeadlessChrome|HeadlessEdg|headless/i.test(String(navigator.userAgent || ''))) {
+            software = true;
+          }
+          const lose = gl.getExtension('WEBGL_lose_context');
+          if (lose) lose.loseContext();
+        }
+      } catch (_) { }
+      const cores = Math.max(1, Number(navigator.hardwareConcurrency) || 1);
+      encoderEnvCache = { renderer, software, cores };
+      return encoderEnvCache;
+    }
+
+    function resolveEncoderPlan() {
+      const mode = String(studioState.exportAccel || exportAccelSelect?.value || 'auto');
+      const env = detectEncoderEnvironment();
+      let accel = 'prefer-hardware';
+      let label = 'HW';
+      let reason = 'GPU terdeteksi';
+      if (mode === 'software') {
+        accel = 'prefer-software';
+        label = 'SW';
+        reason = 'dipilih manual';
+      } else if (mode === 'hardware') {
+        accel = 'prefer-hardware';
+        label = 'HW';
+        reason = 'dipilih manual';
+      } else if (env.software) {
+        accel = 'prefer-software';
+        label = 'SW';
+        reason = 'GPU software / tidak tersedia';
+      }
+      // Offline software encodes get the quality-oriented latency mode; hardware
+      // keeps realtime. Both are hints to the browser, not guarantees.
+      const latencyMode = accel === 'prefer-software' ? 'quality' : 'realtime';
+      return { accel, label, reason, latencyMode, env, mode };
+    }
+
+    function updateEncoderInfo(configured = null) {
+      if (!encoderInfoEl) return;
+      const plan = resolveEncoderPlan();
+      const env = plan.env;
+      const gpu = String(env.renderer || 'unknown');
+      const accel = configured && configured.hardwareAcceleration
+        ? String(configured.hardwareAcceleration)
+        : plan.accel;
+      const latency = configured && configured.latencyMode
+        ? String(configured.latencyMode)
+        : plan.latencyMode;
+      const label = accel === 'prefer-software' ? 'SW' : (accel === 'prefer-hardware' ? 'HW' : 'AUTO');
+      encoderInfoEl.textContent = `${label} · ${latency} · ${env.cores} CPU`;
+      encoderInfoEl.title = `Mode ${plan.mode}: ${plan.reason}. Renderer: ${gpu}. ` +
+        'WebCodecs tidak memberi tahu apakah hardware benar-benar dipakai; ini konfigurasi yang diminta. ' +
+        'Encoder software (libvpx/x264) sudah memakai thread encoder; Worker tambahan tidak menambah core untuk satu stream.';
+      encoderInfoEl.style.color = label === 'SW' ? '#f59e0b' : (label === 'HW' ? 'var(--success)' : '');
+    }
+
+    exportAccelSelect.addEventListener('change', (e) => {
+      studioState.exportAccel = ['auto', 'hardware', 'software'].includes(e.target.value)
+        ? e.target.value
+        : 'auto';
+      updateEncoderInfo();
+      if (typeof scheduleProjectAutosave === 'function') scheduleProjectAutosave();
+    });
+    updateEncoderInfo();
+
+    // Real-time export uses MediaRecorder instead of encoding each canvas frame.
+    // MP4 is preferred; WebM is the honest fallback when the browser cannot
+    // mux H.264/AAC into MP4. The frame path stays the default and is still
+    // what the package batch uses (deterministic MP4).
+    function getRealtimeRecorderPlan(hasAudio = true) {
+      if (typeof MediaRecorder === 'undefined') {
+        return { supported: false, reason: 'MediaRecorder tidak tersedia di browser ini.' };
+      }
+      if (typeof HTMLCanvasElement === 'undefined' || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
+        return { supported: false, reason: 'canvas.captureStream() tidak tersedia di browser ini.' };
+      }
+      const candidates = hasAudio
+        ? [
+          'video/mp4;codecs=avc1.640028,mp4a.40.2',
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ]
+        : [
+          'video/mp4;codecs=avc1.640028',
+          'video/mp4;codecs=avc1.42E01E',
+          'video/mp4',
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm'
+        ];
+      for (const mime of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported(mime)) {
+            return {
+              supported: true,
+              mime,
+              container: mime.startsWith('video/mp4') ? 'mp4' : 'webm'
+            };
+          }
+        } catch (_) { }
+      }
+      return { supported: false, reason: 'Browser tidak mendukung container rekaman MediaRecorder.' };
+    }
+
+    function updateExportModeUI() {
+      const mode = studioState.exportMode === 'realtime' ? 'realtime' : 'frames';
+      if (exportModeSelect && exportModeSelect.value !== mode) exportModeSelect.value = mode;
+      if (!exportModeHintEl) return;
+      if (mode === 'realtime') {
+        const plan = getRealtimeRecorderPlan(true);
+        if (plan.supported) {
+          const label = plan.container === 'mp4' ? '.MP4 (H.264/AAC)' : '.WebM (fallback browser)';
+          exportModeHintEl.textContent =
+            `Real-time merekam canvas + mix audio mengikuti jam dinding (±1× durasi). Output ${label}; ` +
+            'Format & Codec hanya dipakai Per Frame. Bila encoder tidak sanggup, frame bisa di-drop tetapi durasi tetap; ' +
+            'turunkan resolusi/FPS untuk hasil lebih mulus.';
+        } else {
+          exportModeHintEl.textContent =
+            'Real-time tidak didukung browser ini (MediaRecorder/container). Pakai Per Frame, atau Chrome/Edge terbaru.';
+        }
+        exportModeHintEl.style.color = plan.supported ? '' : 'var(--destructive)';
+        if (exportAccelSelect) exportAccelSelect.disabled = true;
+        if (exportCodecSelect) exportCodecSelect.disabled = true;
+        if (statFramesLabelEl) statFramesLabelEl.textContent = 'Durasi';
+        if (encoderInfoEl) {
+          encoderInfoEl.textContent = plan.supported
+            ? `MediaRecorder · ${plan.container.toUpperCase()}`
+            : 'MediaRecorder · tidak tersedia';
+          encoderInfoEl.title = plan.supported
+            ? `Mode real-time memakai MediaRecorder (${plan.mime}). Encoder Acceleration tidak dipakai; bitrate tetap ${Math.round(studioState.exportBitrate / 1_000_000)} Mbps.`
+            : plan.reason + ' Encoder Acceleration hanya dipakai mode Per Frame.';
+          encoderInfoEl.style.color = plan.supported ? 'var(--success)' : 'var(--destructive)';
+        }
+        if (btnExportMp4) {
+          btnExportMp4.textContent = plan.supported
+            ? `Export Video (${plan.container.toUpperCase()} · Real-time)`
+            : 'Export Video (Real-time tidak didukung)';
+        }
+      } else {
+        exportModeHintEl.textContent =
+          'Per frame meng-encode setiap frame; hasil paling deterministik tetapi lambat tanpa GPU. ' +
+          'Real-time merekam canvas mengikuti jam dinding (±1× durasi klip) dan memprioritaskan .MP4.';
+        exportModeHintEl.style.color = '';
+        if (exportAccelSelect) exportAccelSelect.disabled = false;
+        if (exportCodecSelect) exportCodecSelect.disabled = false;
+        if (statFramesLabelEl) statFramesLabelEl.textContent = 'Frame';
+        updateEncoderInfo();
+        if (btnExportMp4) btnExportMp4.textContent = 'Export Video (.MP4)';
+      }
+    }
+
+    if (exportModeSelect) {
+      exportModeSelect.addEventListener('change', (e) => {
+        studioState.exportMode = e.target.value === 'realtime' ? 'realtime' : 'frames';
+        updateExportModeUI();
+        if (typeof scheduleProjectAutosave === 'function') scheduleProjectAutosave();
+      });
+    }
+    updateExportModeUI();
 
     function resetExportProgressUI() {
       progressBar.style.width = '0%';
@@ -15176,7 +16168,79 @@
       }
     }
 
+    // Export minimal mode: hide all UI chrome during per-frame export so no
+    // layout, paint, or composite work competes with render + encode. The
+    // overlay shows only stats and Cancel, centered on a blank page.
+    let exportMinimalOn = false;
+    const exportMinimalStatsEl = document.getElementById('bt-export-minimal-stats');
+    const exportMinimalCancelEl = document.getElementById('bt-export-minimal-cancel');
+    const exportMinimalPctEl = document.getElementById('bt-export-minimal-pct');
+    const exportMinimalBarEl = document.getElementById('bt-export-minimal-bar');
+    const exportMinimalFramesEl = document.getElementById('bt-export-minimal-frames');
+    const exportMinimalFpsEl = document.getElementById('bt-export-minimal-fps');
+    const exportMinimalEtaEl = document.getElementById('bt-export-minimal-eta');
+    const exportMinimalElapsedEl = document.getElementById('bt-export-minimal-elapsed');
+    const exportMinimalTargetEl = document.getElementById('bt-export-minimal-target');
+    const exportMinimalSizeEl = document.getElementById('bt-export-minimal-size');
+    const exportMinimalBadgeEl = document.getElementById('bt-export-minimal-badge');
+    const exportMinimalSceneEl = document.getElementById('bt-export-minimal-scene');
+    const exportMinimalResEl = document.getElementById('bt-export-minimal-res');
+    const exportMinimalBitrateEl = document.getElementById('bt-export-minimal-bitrate');
+    const exportMinimalFormatEl = document.getElementById('bt-export-minimal-format');
+
+    // Download names: no brand prefix, timestamp slug right before extension.
+    function exportTimestampSlug(date = new Date()) {
+      const p = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}${p(date.getSeconds())}`;
+    }
+
+    function setExportMinimalMode(on) {
+      exportMinimalOn = Boolean(on);
+      const container = document.getElementById('app-container');
+      if (container) container.classList.toggle('bt-export-minimal', exportMinimalOn);
+      if (exportMinimalOn) {
+        const res = studioState.exportRes || { w: 1080, h: 1920 };
+        if (exportMinimalBadgeEl) exportMinimalBadgeEl.textContent = `${res.w}×${res.h} · ${studioState.exportFps} FPS`;
+        if (exportMinimalTargetEl) exportMinimalTargetEl.textContent = `${studioState.exportFps} FPS`;
+        if (exportMinimalResEl) exportMinimalResEl.textContent = `${res.w}×${res.h}`;
+        if (exportMinimalBitrateEl) {
+          const br = Number(studioState.exportBitrate) || 0;
+          exportMinimalBitrateEl.textContent = br ? `${(br / 1000000).toFixed(0)} Mbps` : '—';
+        }
+        if (exportMinimalFormatEl) {
+          exportMinimalFormatEl.textContent = `${String(studioState.exportCodec || 'avc').toUpperCase()} · MP4`;
+        }
+        if (exportMinimalPctEl) exportMinimalPctEl.textContent = '0%';
+        if (exportMinimalBarEl) exportMinimalBarEl.style.transform = 'scaleX(0)';
+        if (exportMinimalStatsEl) {
+          exportMinimalStatsEl.textContent = `Render ${res.w}×${res.h} · ${studioState.exportFps} FPS · 0%`;
+        }
+        if (exportMinimalSceneEl) {
+          let sceneTitle = '';
+          try {
+            const meta = studioState.activeInstance?.sandbox?.getContent?.()?.meta;
+            sceneTitle = meta && (meta.title || '') ? String(meta.title) : '';
+          } catch (_) { }
+          exportMinimalSceneEl.textContent = sceneTitle;
+          exportMinimalSceneEl.style.display = sceneTitle ? '' : 'none';
+        }
+      } else if (exportMinimalCancelEl) {
+        exportMinimalCancelEl.disabled = false;
+        exportMinimalCancelEl.textContent = 'Cancel';
+      }
+    }
+
+    if (exportMinimalCancelEl) {
+      exportMinimalCancelEl.addEventListener('click', () => {
+        if (!studioState.isExporting) return;
+        exportMinimalCancelEl.disabled = true;
+        exportMinimalCancelEl.textContent = 'Cancelling...';
+        btnCancelExport.click();
+      });
+    }
+
     function drawExportLivePreview() {
+      if (exportMinimalOn) return;
       if (!exportLiveCtx || !exportLiveCanvas || exportLiveCanvas.hidden) return;
       if (!compCanvas.width || !compCanvas.height) return;
       exportLiveCtx.imageSmoothingEnabled = true;
@@ -15198,7 +16262,7 @@
         if (btnToggleOrbit) btnToggleOrbit.disabled = true;
         const speedBtn = document.getElementById('btn-speed');
         if (speedBtn) speedBtn.disabled = true;
-        [exportCodecSelect, exportResSelect, exportFpsSelect, exportBitrateSelect, trimStartEl, trimEndEl].forEach(el => {
+        [exportModeSelect, exportCodecSelect, exportResSelect, exportFpsSelect, exportBitrateSelect, exportAccelSelect, trimStartEl, trimEndEl].forEach(el => {
           if (el) el.disabled = true;
         });
         const mountBtn = document.getElementById('btn-mount-html');
@@ -15213,15 +16277,404 @@
       }
       setTransportAvailable(hasScene);
       if (btnFocusMode) btnFocusMode.disabled = false;
-      [exportCodecSelect, exportResSelect, exportFpsSelect, exportBitrateSelect, trimStartEl, trimEndEl].forEach(el => {
+      [exportModeSelect, exportCodecSelect, exportResSelect, exportFpsSelect, exportBitrateSelect, exportAccelSelect, trimStartEl, trimEndEl].forEach(el => {
         if (el) el.disabled = false;
       });
+      updateExportModeUI();
       const speedBtn = document.getElementById('btn-speed');
       if (speedBtn) speedBtn.disabled = false;
       if (typeof syncMountButtonState === 'function') syncMountButtonState();
       setExportAvailable(hasScene);
       if (btnExportPackage) btnExportPackage.disabled = hasScene ? packageRunning : true;
       if (btnExportRetry) btnExportRetry.disabled = packageRunning;
+    }
+
+    // MediaRecorder writes fragmented MP4 (moof boxes). Some Windows players
+    // (Movies & TV / Photos) show only the first frame while the timeline runs.
+    // Remux the finished blob through MediaBunny without re-encoding: the
+    // samples are copied, but the moov is written as a normal MP4 index.
+    async function remuxRealtimeMp4(blob, signal) {
+      const mb = await getMediaBunny();
+      const {
+        Input, Output, Mp4OutputFormat, BufferTarget, BlobSource,
+        ALL_FORMATS, Conversion
+      } = mb;
+      const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
+      const output = new Output({
+        format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
+        target: new BufferTarget()
+      });
+      const conversion = await Conversion.init({ input, output });
+      try {
+        await raceWithAbort(conversion.execute(), signal);
+      } catch (err) {
+        try { await conversion.cancel(); } catch (_) { }
+        throw err;
+      }
+      const buffer = output.target.buffer;
+      if (!buffer || !buffer.byteLength) throw new Error('Remux MP4 tidak menghasilkan data.');
+      const result = new Blob([buffer], { type: 'video/mp4' });
+      if (!result.size) throw new Error('Remux MP4 menghasilkan file kosong.');
+      return result;
+    }
+
+    // Real-time capture: canvas frames go straight into MediaRecorder, while the
+    // final mix buffer is played into a MediaStreamDestination. The wall clock is
+    // authoritative, so a slow software encoder drops frames instead of stretching
+    // the clip to 5× its length like the per-frame path does.
+    const realtimeWarmCache = new Set();
+
+    async function recordRealtimeVideo(opts) {
+      const {
+        startSec, endSec, fps, bitrate, outW, outH, signal,
+        exportDuration, playlistActive
+      } = opts;
+      const clipDuration = Math.max(0.1, endSec - startSec);
+      const frameInterval = 1000 / fps;
+      let inst = studioState.activeInstance;
+      let currentPlaylistClipId = null;
+
+      const capturePrevCompositeFrame = () => {
+        if (!compCanvas.width || !compCanvas.height) return null;
+        const prev = document.createElement('canvas');
+        prev.width = compCanvas.width;
+        prev.height = compCanvas.height;
+        const prevCtx = prev.getContext('2d');
+        prevCtx.clearRect(0, 0, prev.width, prev.height);
+        prevCtx.drawImage(compCanvas, 0, 0);
+        return prev;
+      };
+
+      const notePlaylistSceneDuration = (clip, instance) => {
+        const sceneDur = Number(instance?.sandbox?.getMetadata?.().totalDuration) || 0;
+        if (!(sceneDur > 0)) return;
+        clip.sceneDuration = Number(sceneDur.toFixed(3));
+      };
+
+      const switchPlaylistClip = async (clipInfo, transitionType) => {
+        const prevFrame = transitionType !== 'cut' ? capturePrevCompositeFrame() : null;
+        const mounted = await raceWithAbort(
+          mountHtmlWithDirectApi(clipInfo.clip.html, { quiet: true, playlistSwitch: true }),
+          signal
+        );
+        inst = studioState.activeInstance;
+        if (!mounted || !inst?.getCanvas?.()) {
+          throw new Error(`Clip playlist "${clipInfo.clip.name}" gagal dimuat. Cek HTML-nya lalu coba lagi.`);
+        }
+        notePlaylistSceneDuration(clipInfo.clip, inst);
+        studioState.playlistActiveClipId = clipInfo.clip.id;
+        currentPlaylistClipId = clipInfo.clip.id;
+        inst.sandbox?.setExportResolution?.(outW, outH);
+        endCompositeFrameCache();
+        beginCompositeFrameCache(inst);
+        studioState.playlistTransition = prevFrame ? {
+          type: transitionType,
+          start: clipInfo.start,
+          duration: 0.45,
+          prevCanvas: prevFrame
+        } : null;
+      };
+
+      const renderAt = (simT, captionT, delta) => {
+        if (typeof inst?.sandbox?.stepFrame === 'function') {
+          inst.sandbox.stepFrame(captionT, delta);
+        } else {
+          inst?.sandbox?.seek?.(captionT);
+          const three = inst?.sandbox?.three || inst?.fallback?.getThree?.() || {};
+          three.renderer?.render?.(three.scene, three.camera);
+        }
+        renderCompositeFrame(inst, outW, outH, simT, captionT);
+      };
+
+      setExportLivePreviewVisible(true);
+      if (exportLiveLabel) exportLiveLabel.textContent = `Rekam ${outW}×${outH} · ${fps} FPS · 0%`;
+      setExportControlsLocked(true);
+      inst?.sandbox?.setExportResolution?.(outW, outH);
+      endCompositeFrameCache();
+      beginCompositeFrameCache(inst);
+      studioState.playlistTransition = null;
+
+      if (playlistActive) {
+        const firstInfo = getPlaylistClipAtTime(startSec);
+        if (firstInfo) {
+          if (!studioState.activeInstance || studioState.playlistActiveClipId !== firstInfo.clip.id) {
+            await switchPlaylistClip(firstInfo, 'cut');
+          } else {
+            inst = studioState.activeInstance;
+          }
+          currentPlaylistClipId = firstInfo.clip.id;
+          inst?.sandbox?.setExportResolution?.(outW, outH);
+          endCompositeFrameCache();
+          beginCompositeFrameCache(inst);
+          inst?.sandbox?.stepFrame?.(firstInfo.localTime, 1 / fps);
+        }
+      }
+
+      const hasAudio = Boolean(
+        attachedAudioBuffer || attachedMusicBuffer ||
+        (studioState.voCueClips || []).length ||
+        getSfxPlacements(startSec, endSec).length
+      );
+      const recorderPlan = getRealtimeRecorderPlan(hasAudio);
+      if (!recorderPlan.supported) {
+        throw new Error(recorderPlan.reason || 'MediaRecorder tidak didukung browser ini.');
+      }
+
+      // The first MediaRecorder session in a fresh renderer drops most frames
+      // while the encoder initializes (headless measured ~6/62). A short
+      // throwaway recording warms the same codec/resolution; afterwards the
+      // real take reaches the target frame count. Cache by mime+size so later
+      // exports skip the 1s warm-up.
+      const warmKey = `${recorderPlan.mime}|${outW}x${outH}`;
+      if (!realtimeWarmCache.has(warmKey)) {
+        setExportStatus('working', 'Menyiapkan encoder real-time...', 'Warm-up 1 detik agar frame pertama tidak drop.');
+        const warmed = await new Promise((resolve) => {
+          let settled = false;
+          let warmStarted = false;
+          let warmStream = null;
+          let warmTrack = null;
+          let timer = null;
+          let warmRecorder = null;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            if (timer) clearInterval(timer);
+            try { warmStream?.getTracks().forEach(track => track.stop()); } catch (_) { }
+            resolve(warmStarted);
+          };
+          try {
+            warmStream = compCanvas.captureStream(0);
+            warmTrack = warmStream.getVideoTracks()[0];
+            if (typeof warmTrack?.requestFrame !== 'function') return finish();
+            try { warmTrack.contentHint = 'motion'; } catch (_) { }
+            warmRecorder = new MediaRecorder(warmStream, {
+              mimeType: recorderPlan.mime,
+              videoBitsPerSecond: Math.min(bitrate, 8000000)
+            });
+            warmRecorder.addEventListener('stop', finish, { once: true });
+            warmRecorder.addEventListener('error', finish, { once: true });
+            warmRecorder.start(250);
+            warmStarted = true;
+            warmTrack.requestFrame();
+            timer = setInterval(() => {
+              try { warmTrack.requestFrame(); } catch (_) { }
+            }, Math.max(16, 1000 / fps));
+            setTimeout(() => {
+              if (timer) clearInterval(timer);
+              try { warmTrack?.requestFrame?.(); } catch (_) { }
+              try {
+                if (warmRecorder && warmRecorder.state !== 'inactive') warmRecorder.stop();
+                else finish();
+              } catch (_) { finish(); }
+            }, 1000);
+            setTimeout(finish, 1600);
+          } catch (_) {
+            finish();
+          }
+        });
+        if (warmed) realtimeWarmCache.add(warmKey);
+      }
+      if (signal.aborted || studioState.cancelExportFlag) {
+        throw new DOMException('Export cancelled by user', 'AbortError');
+      }
+
+      let audioCtx = null;
+      let audioSource = null;
+      let audioDestination = null;
+      if (hasAudio) {
+        setExportStatus('working', 'Menyiapkan audio real-time...', 'Menyusun mix final sebelum rekaman dimulai.');
+        try {
+          const finalAudioBuffer = await raceWithAbort(buildFinalAudioBuffer(startSec, endSec, 48000), signal);
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) throw new Error('AudioContext tidak tersedia untuk mix real-time.');
+          try {
+            audioCtx = new AudioCtor({ sampleRate: 48000 });
+          } catch (_) {
+            audioCtx = new AudioCtor();
+          }
+          await audioCtx.resume();
+          audioDestination = audioCtx.createMediaStreamDestination();
+          audioSource = audioCtx.createBufferSource();
+          audioSource.buffer = finalAudioBuffer;
+          audioSource.connect(audioDestination);
+        } catch (err) {
+          if (audioCtx) {
+            try { await audioCtx.close(); } catch (_) { }
+          }
+          throw err;
+        }
+      }
+
+      // Paint the first frame before the stream starts so MP4 has content from t=0.
+      const firstInfo = playlistActive ? getPlaylistClipAtTime(startSec) : null;
+      renderAt(startSec, firstInfo ? firstInfo.localTime : startSec, 1 / fps);
+      drawExportLivePreview();
+
+      // frameRate 0 + requestFrame() pushes exactly the frames we paint; a
+      // detached canvas otherwise relies on the compositor and can silently
+      // starve MediaRecorder in headless/CI. Fall back to timed capture when
+      // requestFrame() is unavailable.
+      let stream = compCanvas.captureStream(0);
+      let videoTrack = stream.getVideoTracks()[0];
+      if (typeof videoTrack?.requestFrame !== 'function') {
+        stream.getTracks().forEach(track => { try { track.stop(); } catch (_) { } });
+        stream = compCanvas.captureStream(fps);
+        videoTrack = stream.getVideoTracks()[0];
+      }
+      // Ask the encoder to prioritize motion/frame rate over fine detail; this
+      // is a hint, not a guarantee, and keeps real-time playback smoother.
+      try { if (videoTrack) videoTrack.contentHint = 'motion'; } catch (_) { }
+      const pushVideoFrame = () => {
+        try { videoTrack?.requestFrame?.(); } catch (_) { }
+      };
+      if (audioDestination) {
+        audioDestination.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+      }
+      pushVideoFrame();
+      const recorderOptions = { mimeType: recorderPlan.mime, videoBitsPerSecond: bitrate };
+      if (hasAudio) recorderOptions.audioBitsPerSecond = 192000;
+      let recorder;
+      try {
+        recorder = new MediaRecorder(stream, recorderOptions);
+      } catch (err) {
+        stream.getTracks().forEach(track => { try { track.stop(); } catch (_) { } });
+        if (audioCtx) { try { await audioCtx.close(); } catch (_) { } }
+        throw new Error(`MediaRecorder gagal dibuat: ${err?.message || err}`);
+      }
+      const chunks = [];
+      let recorderError = null;
+      recorder.addEventListener('dataavailable', (event) => {
+        if (event.data && event.data.size > 0) chunks.push(event.data);
+      });
+      const stopped = new Promise((resolve, reject) => {
+        recorder.addEventListener('stop', () => resolve(), { once: true });
+        recorder.addEventListener('error', (event) => {
+          recorderError = event?.error || new Error('MediaRecorder error');
+          reject(recorderError);
+        }, { once: true });
+      });
+      // Cancellation/timeout paths may stop the recorder without awaiting this
+      // promise; keep a rejection from surfacing as unhandled.
+      stopped.catch(() => { });
+
+      const waitTick = (ms) => new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(finish, Math.max(8, ms + 4));
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(finish);
+      });
+
+      const startedAt = performance.now();
+      let paintedFrames = 0;
+      let lastPaint = -Infinity;
+      let lastUi = 0;
+      let lastLive = 0;
+      let prevSim = startSec;
+
+      try {
+        recorder.start(250);
+        if (audioSource) audioSource.start();
+        const wallStart = performance.now();
+        setExportStatus('working', 'Merekam real-time...', `0.0s / ${exportDuration.toFixed(1)}s | ${recorderPlan.container.toUpperCase()}`);
+        if (exportLiveLabel) exportLiveLabel.textContent = `Rekam ${outW}×${outH} · ${fps} FPS · 0%`;
+
+        while (true) {
+          if (signal.aborted || studioState.cancelExportFlag) {
+            throw new DOMException('Export cancelled by user', 'AbortError');
+          }
+          const now = performance.now();
+          const elapsed = (now - wallStart) / 1000;
+          if (elapsed >= exportDuration) break;
+
+          if (now - lastPaint >= frameInterval - 1.5) {
+            lastPaint = now;
+            const simT = startSec + Math.min(clipDuration, elapsed);
+            let captionT = simT;
+            if (playlistActive) {
+              const clipInfo = getPlaylistClipAtTime(simT);
+              if (clipInfo) {
+                captionT = clipInfo.localTime;
+                if (clipInfo.clip.id !== currentPlaylistClipId) {
+                  const prevClip = (studioState.playlistClips || []).find(c => c.id === currentPlaylistClipId);
+                  await switchPlaylistClip(clipInfo, prevClip ? (prevClip.transition || 'cut') : 'cut');
+                }
+              }
+            }
+            const delta = Math.max(1 / 240, Math.min(0.25, (simT - prevSim) || (1 / fps)));
+            prevSim = simT;
+            renderAt(simT, captionT, delta);
+            pushVideoFrame();
+            paintedFrames++;
+            studioState.currentTime = Math.min(studioState.totalDuration, simT);
+
+            const pct = Math.min(100, (elapsed / exportDuration) * 100);
+            if (now - lastUi >= 250 || elapsed + 0.01 >= exportDuration) {
+              lastUi = now;
+              progressBar.style.width = `${pct.toFixed(1)}%`;
+              statFramesEl.textContent = `${Math.min(exportDuration, elapsed).toFixed(1)} / ${exportDuration.toFixed(1)}s`;
+              statFpsEl.textContent = '1.00×';
+              const remSec = Math.max(0, exportDuration - elapsed);
+              statEtaEl.textContent = `${Math.ceil(remSec)}s`;
+              if (exportLiveLabel) exportLiveLabel.textContent = `Rekam ${outW}×${outH} · ${fps} FPS · ${Math.round(pct)}%`;
+              setExportStatus(
+                'working',
+                'Merekam real-time...',
+                `${elapsed.toFixed(1)}s / ${exportDuration.toFixed(1)}s | ${recorderPlan.container.toUpperCase()} | sisa ~${Math.ceil(remSec)}s`
+              );
+            }
+            if (now - lastLive >= 200) {
+              lastLive = now;
+              scrubber.value = Math.min(studioState.totalDuration, simT).toFixed(2);
+              if (timeReadout) timeReadout.textContent = `${formatTime(simT)} / ${formatTime(studioState.totalDuration)}`;
+              drawExportLivePreview();
+            }
+          }
+          await waitTick(frameInterval);
+        }
+
+        // Match the per-frame path's last painted time, then give captureStream
+        // two frame intervals to hand that frame to MediaRecorder.
+        const finalSim = Math.min(endSec - 0.001, startSec + exportDuration - (1 / fps));
+        const finalCue = playlistActive ? getPlaylistClipAtTime(finalSim) : null;
+        renderAt(finalSim, finalCue ? finalCue.localTime : finalSim, 1 / fps);
+        pushVideoFrame();
+        drawExportLivePreview();
+        await new Promise(resolve => setTimeout(resolve, Math.max(70, frameInterval * 2)));
+
+        if (recorder.state !== 'inactive') recorder.stop();
+        await Promise.race([
+          stopped,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout menunggu MediaRecorder berhenti.')), 8000))
+        ]);
+        if (recorderError) throw recorderError;
+        if (!chunks.length) throw new Error('MediaRecorder tidak menghasilkan data (encoder/browser gagal).');
+
+        const mimeType = recorder.mimeType || recorderPlan.mime;
+        const blob = new Blob(chunks, { type: mimeType });
+        return {
+          blob,
+          mimeType,
+          container: mimeType.startsWith('video/mp4') ? 'mp4' : 'webm',
+          duration: exportDuration,
+          elapsed: (performance.now() - startedAt) / 1000,
+          paintedFrames,
+          hasAudio
+        };
+      } finally {
+        try {
+          if (recorder.state !== 'inactive') recorder.stop();
+        } catch (_) { }
+        try { audioSource?.stop(); } catch (_) { }
+        stream.getTracks().forEach(track => { try { track.stop(); } catch (_) { } });
+        if (audioCtx) {
+          try { await audioCtx.close(); } catch (_) { }
+        }
+      }
     }
 
     btnExportMp4.addEventListener('click', async () => {
@@ -15271,13 +16724,23 @@
       // Export renders every frame; keep the heavy source textarea out of the
       // layout tree so encoder progress updates never trigger a 100 ms relayout.
       setSourceCollapsed(true, 'export');
-      if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
+      const exportMode = studioState.exportMode === 'realtime' ? 'realtime' : 'frames';
+      if (exportMode === 'frames' && (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined')) {
         setExportStatus(
           'error',
           'Export tidak didukung',
-          'Browser ini belum mendukung WebCodecs (VideoEncoder). Gunakan Chrome/Edge terbaru, lalu coba lagi.'
+          'Browser ini belum mendukung WebCodecs (VideoEncoder). Gunakan Chrome/Edge terbaru, atau pilih mode Real-time.'
         );
         log('Error: WebCodecs (VideoEncoder/VideoFrame) tidak tersedia di browser ini.');
+        return;
+      }
+      if (exportMode === 'realtime' && typeof MediaRecorder === 'undefined') {
+        setExportStatus(
+          'error',
+          'Real-time tidak didukung',
+          'Browser ini tidak punya MediaRecorder. Pakai mode Per Frame.'
+        );
+        log('Error: MediaRecorder tidak tersedia; mode real-time tidak bisa dipakai.');
         return;
       }
 
@@ -15295,6 +16758,7 @@
       btnCancelExport.disabled = false;
       btnCancelExport.textContent = 'Cancel';
       resetExportProgressUI();
+      if (exportMode === 'realtime') statFramesEl.textContent = '0.0s';
       // Focus only reshapes the preview; locking it during export guarantees a
       // stable render resolution for the whole clip.
       const focusBtnTitle = btnFocusMode ? btnFocusMode.title : '';
@@ -15353,6 +16817,61 @@
       setExportStatus('working', 'Menyiapkan export...', `${totalFrames} frame | ${fps} FPS | ${outW}x${outH}`);
 
       try {
+        if (exportMode === 'realtime') {
+          const exportDuration = totalFrames / fps;
+          setExportStatus('working', 'Menyiapkan rekaman real-time...', `${exportDuration.toFixed(1)}s | ${outW}x${outH} | ${fps} FPS`);
+          const result = await recordRealtimeVideo({
+            startSec, endSec, fps, bitrate, outW, outH, signal,
+            exportDuration, playlistActive
+          });
+          let finalBlob = result.blob;
+          if (result.container === 'mp4') {
+            // Standard (non-fragmented) MP4 so Windows built-in players render
+            // every frame instead of freezing on the first one.
+            setExportStatus('working', 'Merapikan container MP4...', 'Menulis moov standar agar Windows Media Player ikut memutar frame.');
+            const remuxStart = performance.now();
+            try {
+              finalBlob = await remuxRealtimeMp4(result.blob, signal);
+              log(`Remux MP4 selesai: ${(finalBlob.size / 1024 / 1024).toFixed(2)} MB dalam ${Math.round(performance.now() - remuxStart)}ms (tanpa re-encode).`);
+            } catch (remuxErr) {
+              if (signal.aborted || studioState.cancelExportFlag) throw remuxErr;
+              log(`Peringatan: remux MP4 gagal (${remuxErr.message || remuxErr}); file asli tetap diunduh.`);
+              finalBlob = result.blob;
+            }
+          }
+          const sizeMb = finalBlob.size / (1024 * 1024);
+          const ext = result.container === 'mp4' ? 'mp4' : 'webm';
+          const filename = `${studioState.currentPlatform}-realtime-${outH}p-${fps}fps-${exportTimestampSlug()}.${ext}`;
+          triggerDownload(finalBlob, filename);
+          progressBar.style.width = '100%';
+          statFramesEl.textContent = `${result.duration.toFixed(1)}s`;
+          statFpsEl.textContent = '1.00×';
+          statEtaEl.textContent = '—';
+          setExportStatus(
+            'success',
+            'Export real-time berhasil \u2713',
+            `${filename} | ${sizeMb.toFixed(2)} MB | ${result.duration.toFixed(1)}s | ${result.container.toUpperCase()} | ${result.paintedFrames} frame dicatat`
+          );
+          log(`Selesai real-time! Terunduh ${filename} (${sizeMb.toFixed(2)} MB, ${result.container.toUpperCase()}, ${result.paintedFrames} frame, ${result.elapsed.toFixed(1)}s wall clock).`);
+          window.dispatchEvent(new CustomEvent('studio-export-finished', {
+            detail: {
+              ok: true,
+              mode: 'realtime',
+              filename,
+              size: finalBlob.size,
+              duration: result.duration,
+              fps,
+              codec: result.container === 'mp4' ? 'avc' : 'vp9',
+              container: result.container,
+              mimeType: result.container === 'mp4' ? 'video/mp4' : result.mimeType
+            }
+          }));
+          return;
+        }
+
+        setExportMinimalMode(true);
+        log('Mode minimal export aktif: hanya info export + Cancel (tanpa grafis UI).');
+
         log('Memuat MediaBunny encoder...');
         const {
           Output,
@@ -15363,21 +16882,61 @@
           QUALITY_HIGH
         } = await raceWithAbort(getMediaBunny(), signal);
 
+        const encoderPlan = resolveEncoderPlan();
+        updateEncoderInfo();
+        log(`Encoder: ${encoderPlan.label} (${encoderPlan.accel}, ${encoderPlan.latencyMode}); GPU probe: ${encoderPlan.env.renderer}; ${encoderPlan.env.cores} CPU.`);
+
         if (typeof VideoEncoder !== 'undefined' && typeof VideoEncoder.isConfigSupported === 'function') {
-          const codecString = codec === 'avc' ? 'avc1.4d002a' : 'vp09.00.41.08';
-          const support = await VideoEncoder.isConfigSupported({
+          const probe = async (codecString, accel) => VideoEncoder.isConfigSupported({
             codec: codecString,
             width: outW,
             height: outH,
             bitrate,
-            framerate: fps
+            framerate: fps,
+            hardwareAcceleration: accel,
+            latencyMode: encoderPlan.latencyMode
           }).catch(() => ({ supported: false }));
 
+          let codecString = codec === 'avc' ? 'avc1.4d002a' : 'vp09.00.41.08';
+          let support = await probe(codecString, encoderPlan.accel);
+          if (!support.supported && encoderPlan.latencyMode === 'quality') {
+            encoderPlan.latencyMode = 'realtime';
+            support = await probe(codecString, encoderPlan.accel);
+            if (support.supported) log('Info: latencyMode quality tidak didukung; memakai realtime.');
+          }
+          if (!support.supported && encoderPlan.accel !== 'no-preference') {
+            const fallback = await probe(codecString, 'no-preference');
+            if (fallback.supported) {
+              encoderPlan.accel = 'no-preference';
+              support = fallback;
+              log('Info: mode encoder yang diminta tidak didukung; memakai no-preference.');
+            }
+          }
           if (!support.supported && codec === 'avc') {
             log('Info: H.264 (AVC) tidak didukung encoder browser ini, otomatis dialihkan ke VP9.');
             codec = 'vp9';
+            codecString = 'vp09.00.41.08';
+            support = await probe(codecString, encoderPlan.accel);
+            if (!support.supported && encoderPlan.latencyMode === 'quality') {
+              encoderPlan.latencyMode = 'realtime';
+              support = await probe(codecString, encoderPlan.accel);
+            }
+            if (!support.supported && encoderPlan.accel !== 'no-preference') {
+              const fallback = await probe(codecString, 'no-preference');
+              if (fallback.supported) {
+                encoderPlan.accel = 'no-preference';
+                support = fallback;
+              }
+            }
+          }
+          if (!support.supported) {
+            throw new Error(`Encoder ${codec.toUpperCase()} ${outW}×${outH} tidak didukung browser ini. Coba codec/resolusi lain.`);
           }
         }
+
+        // Reflect the final plan after probe/fallback, even if the encoder
+        // fails before onEncoderConfig fires.
+        updateEncoderInfo({ hardwareAcceleration: encoderPlan.accel, latencyMode: encoderPlan.latencyMode });
 
         if (signal.aborted || studioState.cancelExportFlag) {
           throw new DOMException('Export cancelled by user', 'AbortError');
@@ -15425,9 +16984,14 @@
           // Give the encoder the real frame rate instead of leaving it undefined;
           // rate control and GOP decisions are more stable.
           framerate: fps,
-          // Faster encode path; falls back internally when the browser ignores it.
-          hardwareAcceleration: 'prefer-software',
-          latencyMode: 'realtime'
+          // Auto picks software on CI/headless GPUs (SwiftShader/llvmpipe), so
+          // the browser does not try a hardware encoder that cannot exist.
+          hardwareAcceleration: encoderPlan.accel,
+          latencyMode: encoderPlan.latencyMode,
+          onEncoderConfig: (config) => {
+            updateEncoderInfo(config);
+            log(`Encoder config: ${config.codec} · ${config.hardwareAcceleration || 'no-preference'} · ${config.latencyMode || 'no-preference'} · ${outW}×${outH}.`);
+          }
         });
         output.addVideoTrack(videoSource, { frameRate: fps });
 
@@ -15459,6 +17023,7 @@
         let lastUiUpdate = 0;
         let lastLiveUpdate = 0;
         let lastYield = 0;
+        let lastMinimalUi = 0;
 
         setExportLivePreviewVisible(true);
         if (exportLiveLabel) exportLiveLabel.textContent = `Render ${outW}×${outH} · ${fps} FPS · 0%`;
@@ -15515,13 +17080,23 @@
           renderCompositeFrame(inst, outW, outH, simT, captionT);
           studioState.currentTime = Math.min(studioState.totalDuration, simT);
           const liveNow = performance.now();
-          if (liveNow - lastLiveUpdate >= 200) {
+          if (!exportMinimalOn && liveNow - lastLiveUpdate >= 200) {
             lastLiveUpdate = liveNow;
             scrubber.value = Math.min(studioState.totalDuration, simT).toFixed(2);
             if (timeReadout) {
               timeReadout.textContent = `${formatTime(simT)} / ${formatTime(studioState.totalDuration)}`;
             }
             drawExportLivePreview();
+          }
+
+          if (exportMinimalOn && liveNow - lastMinimalUi >= 200) {
+            lastMinimalUi = liveNow;
+            const minimalPct = ((frameIdx + 1) / totalFrames) * 100;
+            const minimalPctText = `${Math.round(minimalPct)}%`;
+            if (exportMinimalPctEl && exportMinimalPctEl.textContent !== minimalPctText) {
+              exportMinimalPctEl.textContent = minimalPctText;
+              if (exportMinimalBarEl) exportMinimalBarEl.style.transform = `scaleX(${minimalPct / 100})`;
+            }
           }
 
           // MediaBunny's add() waits for encoder backpressure. Keeping this
@@ -15543,6 +17118,25 @@
             statFpsEl.textContent = `${curFps.toFixed(1)} fps`;
             const remSec = Math.max(0, (totalFrames - (frameIdx + 1)) / Math.max(0.1, curFps));
             statEtaEl.textContent = `${Math.ceil(remSec)}s`;
+            if (exportMinimalOn) {
+              if (exportMinimalBarEl) exportMinimalBarEl.style.transform = `scaleX(${pct / 100})`;
+              const minimalPctText = `${Math.round(pct)}%`;
+              if (exportMinimalPctEl && exportMinimalPctEl.textContent !== minimalPctText) exportMinimalPctEl.textContent = minimalPctText;
+              if (exportMinimalResEl) exportMinimalResEl.textContent = `${outW}×${outH}`;
+              if (exportMinimalBitrateEl) exportMinimalBitrateEl.textContent = `${(bitrate / 1000000).toFixed(0)} Mbps`;
+              if (exportMinimalFormatEl) exportMinimalFormatEl.textContent = `${codec.toUpperCase()} · MP4`;
+              if (exportMinimalFramesEl) exportMinimalFramesEl.textContent = `${frameIdx + 1}/${totalFrames}`;
+              if (exportMinimalFpsEl) exportMinimalFpsEl.textContent = `${curFps.toFixed(1)} fps`;
+              if (exportMinimalEtaEl) exportMinimalEtaEl.textContent = `${Math.ceil(remSec)}s`;
+              if (exportMinimalElapsedEl) {
+                exportMinimalElapsedEl.textContent = `${Math.floor(elapsed / 60)}:${String(Math.floor(elapsed % 60)).padStart(2, '0')}`;
+              }
+              if (exportMinimalSizeEl) exportMinimalSizeEl.textContent = `${(bitrate * clipDuration / 8 / 1048576).toFixed(1)} MB`;
+              if (exportMinimalStatsEl) {
+                const minimalText = `${codec.toUpperCase()} · ${(bitrate / 1000000).toFixed(0)} Mbps · ${clipDuration.toFixed(1)}s`;
+                if (exportMinimalStatsEl.textContent !== minimalText) exportMinimalStatsEl.textContent = minimalText;
+              }
+            }
             setExportStatus(
               'working',
               'Merender video...',
@@ -15568,7 +17162,7 @@
 
         const mp4Blob = new Blob([output.target.buffer], { type: 'video/mp4' });
         const sizeMb = mp4Blob.size / (1024 * 1024);
-        const filename = `buildtangle-${studioState.currentPlatform}-${codec}-${outH}p-${fps}fps.mp4`;
+        const filename = `${studioState.currentPlatform}-${codec}-${outH}p-${fps}fps-${exportTimestampSlug()}.mp4`;
         triggerDownload(mp4Blob, filename);
         progressBar.style.width = '100%';
         statFramesEl.textContent = `${totalFrames} / ${totalFrames}`;
@@ -15593,7 +17187,7 @@
         } else {
           const reason = err?.message || 'Terjadi kesalahan saat merender video.';
           setExportStatus('error', 'Export gagal \u2717', `${reason} — coba turunkan resolusi/FPS atau muat ulang scene.`);
-          log(`MediaBunny Export Error (${codec.toUpperCase()}): ${reason}`);
+          log(`${exportMode === 'realtime' ? 'Real-time' : 'MediaBunny'} Export Error (${codec.toUpperCase()}): ${reason}`);
           console.error(err);
           window.dispatchEvent(new CustomEvent('studio-export-finished', { detail: { ok: false, error: reason } }));
         }
@@ -15607,8 +17201,9 @@
         studioState.exportLockSize = null;
         studioState.playlistTransition = null;
         setExportLivePreviewVisible(false);
+        setExportMinimalMode(false);
 
-        inst.sandbox?.restorePreviewResolution?.();
+        (studioState.activeInstance || inst)?.sandbox?.restorePreviewResolution?.();
         applyPreviewResolution();
         studioState.currentTime = Math.max(0, Math.min(studioState.totalDuration, resumeTime));
         seekStageToTime(studioState.currentTime, 1 / 60);
@@ -15775,14 +17370,19 @@
 
     function getAlignedCueEndSec(cue, sorted, idx, aligned) {
       const end = getCueCaptionEndSec(cue, sorted, idx);
+      const start = Math.max(0, Number(cue.time) || 0);
+      const explicitEnd = Number(cue.end);
+      // An explicit cue.end is the author's window and wins for captions too.
+      // A trimmed/fitted take shorter than cue.end must not drop the last
+      // caption early (e.g. cue 10.0s, take 9.8s still shows until 10.0s).
+      if (Number.isFinite(explicitEnd) && explicitEnd > start + 0.05) return end;
       if (!aligned) return end;
       const buffer = voCueBufferMap.get(cue.id);
       if (!buffer || !(buffer.duration > 0.05)) return end;
-      const start = Math.max(0, Number(cue.time) || 0);
       const plan = getVoPlaybackPlan(cue, buffer);
       const playable = plan ? plan.duration : buffer.duration;
-      // Aligned captions must stop when the actual VO stops; a pre-written
-      // cue.end that is longer than the audio would leave the last word hanging.
+      // Auto-window cues stop when the actual VO stops; a pre-written cue.end
+      // is handled above and keeps the final caption visible until its end.
       return Math.max(start + 0.2, Math.min(end, start + playable + 0.1));
     }
 
@@ -18437,10 +20037,12 @@ Setelah diperbaiki: tempel HTML baru di tab Source, klik Mount, lalu jalankan Va
         export: {
           trimStart: Number(trimStartEl.value) || 0,
           trimEnd: Number(trimEndEl.value) || studioState.totalDuration,
+          mode: document.getElementById('export-mode')?.value || studioState.exportMode,
           codec: exportCodecEl.value,
           fps: Number(exportFpsEl.value) || 30,
           res: exportResEl.value,
-          bitrate: Number(exportBitrateEl.value) || 8000000
+          bitrate: Number(exportBitrateEl.value) || 8000000,
+          accel: exportAccelSelect.value
         },
         brief: {
           topic: helperAiTopicEl.value,
@@ -18637,6 +20239,15 @@ Setelah diperbaiki: tempel HTML baru di tab Source, klik Mount, lalu jalankan Va
         document.getElementById('export-fps').value = String(Number(exp.fps) === 60 ? 60 : 30);
         document.getElementById('export-res').value = String(exp.res || '1080x1920');
         document.getElementById('export-bitrate').value = String(exp.bitrate || 8000000);
+        const exportMode = exp.mode === 'realtime' ? 'realtime' : 'frames';
+        const exportModeEl = document.getElementById('export-mode');
+        if (exportModeEl) exportModeEl.value = exportMode;
+        studioState.exportMode = exportMode;
+        if (typeof updateExportModeUI === 'function') updateExportModeUI();
+        const accel = ['auto', 'hardware', 'software'].includes(exp.accel) ? exp.accel : 'auto';
+        document.getElementById('export-accel').value = accel;
+        studioState.exportAccel = accel;
+        updateEncoderInfo();
         studioState.exportCodec = exp.codec === 'vp9' ? 'vp9' : 'avc';
         studioState.exportFps = Number(exp.fps) === 60 ? 60 : 30;
         studioState.exportBitrate = Number(exp.bitrate) || 8000000;

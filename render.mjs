@@ -2,7 +2,6 @@ import { chromium } from 'playwright';
 import { writeFileSync, readFile } from 'node:fs';
 import { createServer } from 'node:http';
 
-// Serve cwd so studio.html/scene.html load over http on any OS.
 createServer((req, res) => {
   const p = '.' + decodeURIComponent(req.url.split('?')[0]);
   readFile(p, (err, data) => {
@@ -24,12 +23,10 @@ page.on('console', m => { if (m.type() === 'error') console.log('[console]', m.t
 page.on('pageerror', e => console.log('[pageerror]', e.message));
 
 await page.goto('http://127.0.0.1:8000/studio.html', { waitUntil: 'domcontentloaded' });
-// Tamiya scene is a separate file; the studio's built-in Demo is Pelton, NOT Tamiya.
-await page.setInputFiles('#file-html-upload', 'scene.html');
+await page.click('#btn-load-demo');
 await page.waitForFunction(() => !document.getElementById('btn-export-mp4').disabled, null, { timeout: 180000 });
-console.log('scene mounted, export enabled');
+console.log('demo loaded, export enabled');
 
-// Defaults in the HTML are 30fps / 8Mbps, so set every value explicitly.
 await page.selectOption('#export-codec', 'vp9');
 await page.selectOption('#export-fps', '60');
 await page.selectOption('#export-res', '1080x1920');

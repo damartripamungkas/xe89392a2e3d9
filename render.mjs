@@ -43,7 +43,15 @@ const settings = await page.evaluate(() => ({
 console.log('settings', JSON.stringify(settings));
 
 const downloadPromise = page.waitForEvent('download', { timeout: 5 * 60 * 60 * 1000 }).catch(() => null);
-await page.click('#btn-export-mp4');
+// Latest studio UI may keep the button animating/covered after scene mount;
+// Playwright's stability check timed out, so scroll + force click, DOM click as fallback.
+await page.evaluate(() => document.getElementById('btn-export-mp4').scrollIntoView({ block: 'center' }));
+try {
+  await page.click('#btn-export-mp4', { force: true, timeout: 15000 });
+} catch {
+  await page.evaluate(() => document.getElementById('btn-export-mp4').click());
+}
+console.log('export clicked');
 
 let last = '';
 const poll = setInterval(async () => {

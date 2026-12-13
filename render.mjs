@@ -30,10 +30,20 @@ await page.waitForFunction(() => !document.getElementById('btn-export-mp4').disa
 console.log('scene mounted, export enabled');
 
 // Defaults in the HTML are 30fps / 8Mbps, so set every value explicitly.
-await page.selectOption('#export-codec', 'vp9');
-await page.selectOption('#export-fps', '60');
-await page.selectOption('#export-res', '1080x1920');
-await page.selectOption('#export-bitrate', '14000000');
+// After Tamiya scene mount the export panel re-renders and Playwright's
+// selectOption stability check times out; set via DOM + change event instead.
+await page.evaluate(() => {
+  const set = (id, v) => {
+    const el = document.getElementById(id);
+    el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  set('export-codec', 'vp9');
+  set('export-fps', '60');
+  set('export-res', '1080x1920');
+  set('export-bitrate', '14000000');
+});
 const settings = await page.evaluate(() => ({
   codec: document.getElementById('export-codec').value,
   fps: document.getElementById('export-fps').value,
